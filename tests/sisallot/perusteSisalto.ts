@@ -32,7 +32,8 @@ export async function perusteenLuontiJaTestit(
   let perusteDiaari = testData.perusteDiaari!;
   let koulutustyyppi = testData.koulutustyyppi;
 
-  await login(page, DEFAULT_VALUES.basePerusteetUrl)
+  await login(page, DEFAULT_VALUES.basePerusteetUrl);
+  await expect(page.getByRole('heading', { name: /tervetuloa Perusteiden laadinta-työkaluun/i })).toBeVisible();
   await page.goto(DEFAULT_VALUES.uusiPerusteUrl);
   await page.getByText('Seuraava').click();
   await page.getByPlaceholder('Kirjoita projektin nimi').fill(projektiNimi);

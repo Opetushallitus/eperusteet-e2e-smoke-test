@@ -8,6 +8,20 @@ export async function ammatillinenPerusteSisallot(testData: TestData) {
   await perusteenSisallot(testData);
 }
 
+export async function ammatillinenPerusteYhdellaTutkinnonOsalla(testData: TestData) {
+  const { page, url } = testData;
+  await perusteenTiedot(testData);
+  await lisaaTutkinnonOsa(page, 'Testiosa');
+
+  await page.goto(url + 'rakenne');
+  await startEditMode(page);
+  const ryhma = 'Ammatilliset tutkinnon osat';
+  await raahaaSortable(page, paaryhma(page, ryhma), page.locator('.drag-area-left > .flex.items-center').first());
+  await expect(rakenneRyhma(page, ryhma)).toBeVisible();
+  await liitaTutkinnonOsatRyhmaan(page, ryhma, ['Testiosa']);
+  await saveAndCheck(page);
+}
+
 async function perusteenTiedot(testData: TestData) {
   let page = testData.page;
   let url = testData.url;
