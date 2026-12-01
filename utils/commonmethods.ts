@@ -52,6 +52,12 @@ export async function saveAndCheck(page: Page) {
   await page.waitForTimeout(500);
 }
 
+// Juuri lisätty editori ei välitä tekstiä tallennettavaksi ennen kuin tiptap on alustanut sen.
+export async function taytaEditori(editori: Locator, teksti: string) {
+  await expect.poll(() => editori.evaluate(el => !!(el as HTMLElement & { __tiptapEditor?: unknown }).__tiptapEditor)).toBe(true);
+  await editori.fill(teksti);
+}
+
 export async function avaaLisatoiminto(page: Page, lisatoiminto: string) {
   await page.getByText('Lisätoiminnot').click();
   await page.locator('.ep-dropdown-item').filter({ hasText: lisatoiminto }).click();
