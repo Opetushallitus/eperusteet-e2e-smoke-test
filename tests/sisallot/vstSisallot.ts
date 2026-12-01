@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { TestData } from "../utils/testUtils";
-import { login, saveAndCheck, startEditMode, waitForRichTextEditor, waitMedium, waitSmall, PERUSTE_PDF_LINKKI, OPS_PDF_LINKKI, tarkistaPdfSisalto } from "../../utils/commonmethods";
+import { login, saveAndCheck, startEditMode, taytaEditori, waitMedium, waitSmall, PERUSTE_PDF_LINKKI, OPS_PDF_LINKKI, tarkistaPdfSisalto } from "../../utils/commonmethods";
 import { DEFAULT_VALUES } from "../../utils/defaultvalues";
 import { osaamismerkkiNimi } from "./osaamismerkit";
 
@@ -136,8 +136,7 @@ export async function vstOpetussuunnitelmaSisallot(testData: TestData) {
   await page.locator('button').filter({ hasText: 'Lisää osaamismerkkikappale' }).click();
   const editor = page.locator('.ep-form-group').filter({ hasText: 'Osaamismerkkien suorittaminen' })
     .locator('.ProseMirror');
-  await waitForRichTextEditor(editor);
-  await editor.fill('osaamismerkkikappale teksti');
+  await taytaEditori(editor, 'osaamismerkkikappale teksti');
 
   await page.locator('button').filter({ hasText: 'Lisää osaamismerkkejä' }).click();
   await waitSmall(page);
