@@ -42,25 +42,34 @@ export async function pasteRichText(editor: Locator, title: string) {
   await checkRichText(editor, title);
 }
 
-export async function checkAuthenticatedResponse(response: Response) {
+export async function checkAuthenticatedAction(
+  page: Page,
+  matches: (response: Response) => boolean,
+  action: () => Promise<void>,
+) {
+  // Axios reads the cookie visible to the UI when it builds the request.
+  const csrfCookie = await page.evaluate(() => {
+    const value = document.cookie.match(/(?:^|;\s*)CSRF=([^;]*)/)?.[1];
+    return value ? decodeURIComponent(value) : null;
+  });
+  const [response] = await Promise.all([
+    page.waitForResponse(matches, { timeout: 30_000 }),
+    action(),
+  ]);
   expect(response.ok(), `Save or upload returned HTTP ${response.status()}`).toBeTruthy();
   const request = response.request();
   expect(await request.headerValue('caller-id')).toContain('eperusteet');
-  const csrf = (await response.frame().page().context().cookies(request.url()))
-    .find(cookie => cookie.name === 'CSRF');
-  if (csrf || process.env.CI) {
-    expect(Boolean(csrf && (await request.headerValue('csrf')) === decodeURIComponent(csrf.value)),
-      'The CSRF header matches the session cookie').toBe(true);
-  }
+  const csrfHeader = await request.headerValue('csrf');
+  expect(csrfHeader === csrfCookie, 'The CSRF header reflects the cookie visible to the UI').toBe(true);
+  return response;
 }
 
 export async function saveRichText(page: Page, endpoint: RegExp) {
-  const [response] = await Promise.all([
-    page.waitForResponse(response =>
-      ['POST', 'PUT'].includes(response.request().method()) && endpoint.test(new URL(response.url()).pathname), { timeout: 30_000 }),
-    saveAndCheck(page),
-  ]);
-  await checkAuthenticatedResponse(response);
+  await checkAuthenticatedAction(
+    page,
+    response => ['POST', 'PUT'].includes(response.request().method()) && endpoint.test(new URL(response.url()).pathname),
+    () => saveAndCheck(page),
+  );
 }
 
 export async function reopenAndEditRichText(

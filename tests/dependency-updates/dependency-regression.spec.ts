@@ -6,7 +6,7 @@ import { opsTyokaluOpetussuunnitelmanLuontiJaTestit } from '../sisallot/opstyoka
 import { perusteenLuontiJaTestit, perusteenTekstikappale, PERUSTE_SMOKE } from '../sisallot/perusteSisalto';
 import { archiveCurriculum, archiveFoundation, TestData } from '../utils/testUtils';
 import {
-  checkAuthenticatedResponse, checkImage, checkRichText, editableText, imageCaption, imageDescription,
+  checkAuthenticatedAction, checkImage, checkRichText, editableText, imageCaption, imageDescription,
   pasteRichText, reopenAndEditRichText, saveRichText,
 } from './richText';
 
@@ -38,12 +38,12 @@ async function uploadImage(page: Page) {
   await modal.locator('.form-content').filter({ hasText: 'Kuvan vaihtoehtoinen teksti' })
     .getByRole('textbox').fill(imageDescription);
 
-  const [response] = await Promise.all([
-    page.waitForResponse(response => response.request().method() === 'POST'
-      && /\/api\/opetussuunnitelmat\/\d+\/kuvat$/.test(new URL(response.url()).pathname)),
-    modal.getByRole('button', { name: 'Lisää kuva', exact: true }).click(),
-  ]);
-  await checkAuthenticatedResponse(response);
+  const response = await checkAuthenticatedAction(
+    page,
+    response => response.request().method() === 'POST'
+      && /\/api\/opetussuunnitelmat\/\d+\/kuvat$/.test(new URL(response.url()).pathname),
+    () => modal.getByRole('button', { name: 'Lisää kuva', exact: true }).click(),
+  );
   expect(await response.request().headerValue('content-type')).toMatch(/^multipart\/form-data;\s*boundary=/i);
   await expect(modal).toBeHidden();
   await checkImage(editableText(page), imageCaption);
