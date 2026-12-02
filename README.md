@@ -24,6 +24,7 @@ yarn playwright install
 | `yarn test:dev:local` | Playwright UI lokaalia ympäristöä vasten (`CI` tyhjä). |
 | `yarn test:dev:qa` | Playwright UI qa-ympäristöä vasten. |
 | `yarn test:dev:untuva` | Playwright UI untuva-ympäristöä vasten. |
+| `yarn test:dev:hahtuva` | Playwright UI hahtuva-ympäristöä vasten. |
 
 # Ympäristö
 
