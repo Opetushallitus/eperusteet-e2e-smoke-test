@@ -113,9 +113,11 @@ export async function julkaise(page: Page, julkaisuTeksti: string) {
 }
 
 export async function luoPDF(page: Page, pdfLkm: number = 2) {
-  await page.getByRole('button', { name: 'Luo PDF-tiedosto' }).first().click();
-  await expect(page.getByRole('button').locator('.oph-spinner')).toBeVisible();
-  await expect(page.getByRole('button').locator('.oph-spinner')).not.toBeVisible();
+  const createPdfButton = page.getByRole('button', { name: 'Luo PDF-tiedosto' }).first();
+  const spinner = createPdfButton.locator('.oph-spinner');
+  await createPdfButton.click();
+  await expect(spinner).toBeVisible();
+  await expect(spinner).toBeHidden();
   await expect(page.locator('.pdf-box')).toHaveCount(pdfLkm);
   await page.reload();
   await expect(page.locator('.pdf-box').first()).toContainText('Julkaistu');
