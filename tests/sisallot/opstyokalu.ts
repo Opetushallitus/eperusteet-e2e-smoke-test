@@ -44,7 +44,7 @@ export async function opsTyokaluOpetussuunnitelmanLuontiJaTestit(
     await page.locator('div').filter({ hasText: /^Opetussuunnitelman nimi \*Tähän opetussuunnitelman nimi$/ }).getByRole('textbox').fill(opsNimi);
     await page.getByRole('combobox').nth(1).click();
     await page.getByLabel('-searchbox').nth(1).fill('Jyväskylän kaupunki');
-    await page.getByText('Jyväskylän kaupunki').click();
+    await page.getByText('Jyväskylän kaupunki', { exact: true }).click();
     await opsLuonti?.(testData);
     await page.getByRole('button', { name: 'Luo opetussuunnitelma' }).click();
     await expect(page.locator('body')).toContainText('Opetussuunnitelma luotu onnistuneesti');

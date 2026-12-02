@@ -1,10 +1,11 @@
 import { randomInt, randomUUID } from 'node:crypto';
-import { expect, Page, test } from '@playwright/test';
+import { BrowserContext, expect, Page, test } from '@playwright/test';
 import { startEditMode } from '../../utils/commonmethods';
+import { koulutustoimija } from '../../utils/defaultvalues';
 import { ammatillinenPerusteYhdellaTutkinnonOsalla, createToteutussuunnitelma } from '../sisallot/ammatillinenSisallot';
 import { opsTyokaluOpetussuunnitelmanLuontiJaTestit } from '../sisallot/opstyokalu';
 import { perusteenLuontiJaTestit, perusteenTekstikappale, PERUSTE_SMOKE } from '../sisallot/perusteSisalto';
-import { archiveCurriculum, archiveFoundation, TestData } from '../utils/testUtils';
+import { archiveCurriculum, archiveCurriculumOnPage, archiveFoundation, TestData } from '../utils/testUtils';
 import {
   checkAuthenticatedAction, checkImage, checkRichText, editableText, imageCaption, imageDescription,
   pasteRichText, reopenAndEditRichText, saveRichText,
@@ -12,6 +13,7 @@ import {
 
 const perusteTextEndpoint = /\/api\/perusteenosat\/\d+\/viite\/\d+\/peruste\/\d+$/;
 const ylopsTextEndpoint = /\/api\/opetussuunnitelmat\/\d+\/tekstit\/\d+$/;
+const amosaaProviderEndpoint = /\/api\/koulutustoimijat\/(\d+)(?:\/|$)/;
 const amosaaTextEndpoint = /\/api\/koulutustoimijat\/[^/]+\/opetussuunnitelmat\/\d+\/tekstit\/\d+$/;
 const completedText = (title: string) => `${title} tarkistettu`;
 
@@ -118,6 +120,8 @@ test('ePerusteet, YLOPS ja Opintopolku: sisältö säilyy tallennuksessa ja julk
 test('AMOSAA: paikallisen toteutuksen muotoiltu teksti säilyy tallennuksessa', async ({ page, browser }) => {
   const data = createTestData(page, 'Ammatillinen perustutkinto');
   data.pdfLkm = 3;
+  const unexpectedProviderRequests: string[] = [];
+  let amosaaContext: BrowserContext | undefined;
   let foundation: string | undefined;
   let implementation: string | undefined;
 
@@ -125,9 +129,19 @@ test('AMOSAA: paikallisen toteutuksen muotoiltu teksti säilyy tallennuksessa', 
     await perusteenLuontiJaTestit(data, ammatillinenPerusteYhdellaTutkinnonOsalla, async () => {},
       url => { foundation = url; });
 
-    data.page = await browser.newPage();
-    const plan = data.page;
-    await createToteutussuunnitelma(data);
+    amosaaContext = await browser.newContext();
+    await amosaaContext.route(url => {
+      const provider = url.pathname.match(amosaaProviderEndpoint)?.[1];
+      return provider !== undefined && provider !== String(koulutustoimija);
+    }, route => {
+      unexpectedProviderRequests.push(new URL(route.request().url()).pathname);
+      return route.abort();
+    });
+    const plan = await amosaaContext.newPage();
+    data.page = plan;
+    const expectedProviderName = process.env.CI ? 'Tampereen kaupunki' : 'Jyväskylän kaupunki';
+    await createToteutussuunnitelma(data, expectedProviderName);
+    await expect(plan).toHaveURL(url => url.hash.includes(`/koulutustoimija/${koulutustoimija}/toteutussuunnitelma/`));
     await expect(plan.getByRole('link', { name: 'Yleisnäkymä' })).toBeVisible();
     implementation = plan.url();
 
@@ -145,14 +159,16 @@ test('AMOSAA: paikallisen toteutuksen muotoiltu teksti säilyy tallennuksessa', 
     await reopenAndEditRichText(plan, editor, title, amosaaTextEndpoint);
     await checkRichText(localImplementation, completedText(title));
   } finally {
-    if (!data.page.isClosed() && data.page !== page) {
-      await data.page.context().close();
-    }
-    if (implementation) {
-      await archiveCurriculum(browser, implementation, data.opsNimi!);
-    }
-    if (foundation) {
-      await archiveFoundation(browser, foundation, data.projektiNimi!);
+    try {
+      if (implementation && amosaaContext) {
+        await archiveCurriculumOnPage(await amosaaContext.newPage(), implementation);
+      }
+    } finally {
+      await amosaaContext?.close();
+      if (foundation) {
+        await archiveFoundation(browser, foundation, data.projektiNimi!);
+      }
     }
   }
+  expect(unexpectedProviderRequests, `AMOSAA requests must use provider ${koulutustoimija}`).toEqual([]);
 });

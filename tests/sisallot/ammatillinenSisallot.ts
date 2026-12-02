@@ -368,14 +368,29 @@ export async function ammatillinenToteutussuunnitelmaJulkinenTarkastukset(testDa
   await expect(page.getByRole('button', { name: 'osaalue (ETK) expand_less' })).toBeVisible();
 }
 
-export async function createToteutussuunnitelma(testData: TestData) {
+export async function createToteutussuunnitelma(
+  testData: TestData,
+  expectedProviderName?: string,
+) {
   let page = testData.page;
   let projektiNimi = testData.projektiNimi!;
 
-  await login(page, DEFAULT_VALUES.loginAmmatillinenUrl);
-  await waitMedium(page);
-  await page.goto(DEFAULT_VALUES.totsuUrl);
+  const totsuUrl = new URL(DEFAULT_VALUES.totsuUrl);
+  if (expectedProviderName) {
+    await login(page, totsuUrl.href);
+    await page.waitForURL(url => url.origin === totsuUrl.origin && url.pathname === totsuUrl.pathname,
+      { waitUntil: 'commit' });
+    if (new URL(page.url()).hash !== totsuUrl.hash) {
+      await page.goto(totsuUrl.href);
+    }
+    await expect(page.locator('.valittu-koulutustoimija')).toHaveText(expectedProviderName);
+  } else {
+    await login(page, DEFAULT_VALUES.loginAmmatillinenUrl);
+    await waitMedium(page);
+    await page.goto(totsuUrl.href);
+  }
   await expect(page.locator('body')).toContainText('Nimi tai koulutuskoodi');
+  await expect(page).toHaveURL(url => url.hash === totsuUrl.hash);
   await page.getByRole('button', { name: 'Lisää toteutussuunnitelma' }).click();
   await page.getByText('Tutkinnon perustetta').click();
   await page.getByRole('combobox').nth(1).click();

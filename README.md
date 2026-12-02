@@ -51,8 +51,8 @@ Ennen lokaalia ajoa (`yarn test:dev:local` tai tyhjä `CI`) lataa palveluiden mu
 
 ## Koulutustoimijat
 
-* Testeissä käytetään koulutustoimijaa Jyväskylän kaupunki. Ylops-opetussuunnitelman luonnissa organisaatio valitaan nimellä.
-* Id:t ovat tiedostossa `utils/defaultvalues.ts`. Kun `CI` on asetettu, koulutustoimija on `98278` ja TUVA:n OPH-pohjat käyttävät id:tä `10`.
+* YLOPS-testeissä valitaan organisaatioksi Jyväskylän kaupunki nimen perusteella.
+* Id:t ovat tiedostossa `utils/defaultvalues.ts`. Kun `CI` on asetettu, AMOSAA-testien koulutustoimija on `98278` (Tampereen kaupunki). TUVA:n OPH-pohjat käyttävät id:tä `10`.
 * Lokaalissa (`CI` tyhjä) koulutustoimija on `8` (Jyväskylän kaupunki amosaa-dumpissa) ja TUVA:n OPH-pohjat käyttävät id:tä `4` (Opetushallitus amosaa-dumpissa). Id:t on sidottu ladattuun dumppiin.
 * Pilven testitunnuksella on oltava pääkäyttäjäoikeudet Jyväskylän kaupunkiin.
 
