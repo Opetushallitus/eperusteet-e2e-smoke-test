@@ -19,7 +19,6 @@ yarn playwright install
 | Komento | Kohde |
 | --- | --- |
 | `yarn test` | `playwright test`. Ympäristö tulee `CI`-muuttujasta. |
-| `yarn test:regression` | Riippuvuuspäivitysten regressiotestit. Ympäristö tulee `CI`-muuttujasta. |
 | `yarn test:dev` | Playwright UI. Ympäristö tulee `CI`-muuttujasta. |
 | `yarn test:dev:local` | Playwright UI lokaalia ympäristöä vasten (`CI` tyhjä). |
 | `yarn test:dev:qa` | Playwright UI qa-ympäristöä vasten. |
@@ -56,19 +55,9 @@ Ennen lokaalia ajoa (`yarn test:dev:local` tai tyhjä `CI`) lataa palveluiden mu
 * Lokaalissa (`CI` tyhjä) koulutustoimija on `8` (Jyväskylän kaupunki amosaa-dumpissa) ja TUVA:n OPH-pohjat käyttävät id:tä `4` (Opetushallitus amosaa-dumpissa). Id:t on sidottu ladattuun dumppiin.
 * Pilven testitunnuksella on oltava pääkäyttäjäoikeudet Jyväskylän kaupunkiin.
 
-## Riippuvuuspäivitysten regressiotestit
+## Regressiotestit
 
-Hakemiston `tests/dependency-updates` regressiotestit kuuluvat normaaliin savutestiajoon.
-Voit ajaa pelkät regressiotestit paikallisesti näin.
-
-```sh
-CI= yarn test:regression
-```
-
-Käynnistä käyttöliittymät ja taustapalvelut tavalliseen tapaan. Testit käyttävät
-käynnissä olevia sovelluksia niiden tavallisissa osoitteissa. Jos haluat vertailla
-sovellusten toimintaa ennen riippuvuuspäivitystä ja sen jälkeen, käynnistä
-käyttöliittymät kummastakin versiosta vuorollaan ja aja sama komento.
+Hakemiston `tests/regression` regressiotestit kuuluvat normaaliin savutestiajoon.
 
 Testit luovat omat testikohteensa ja arkistoivat ne ajon lopussa. Ne tarkistavat
 muotoillun tekstin, sisäkkäisen listan, yhdistetyn taulukkosolun ja linkin

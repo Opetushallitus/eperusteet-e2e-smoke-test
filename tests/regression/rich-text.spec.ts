@@ -1,14 +1,27 @@
-import { randomInt, randomUUID } from 'node:crypto';
-import { BrowserContext, expect, Page, test } from '@playwright/test';
-import { startEditMode } from '../../utils/commonmethods';
-import { koulutustoimija } from '../../utils/defaultvalues';
-import { ammatillinenPerusteYhdellaTutkinnonOsalla, createToteutussuunnitelma } from '../sisallot/ammatillinenSisallot';
-import { opsTyokaluOpetussuunnitelmanLuontiJaTestit } from '../sisallot/opstyokalu';
-import { perusteenLuontiJaTestit, perusteenTekstikappale, PERUSTE_SMOKE } from '../sisallot/perusteSisalto';
-import { archiveCurriculum, archiveCurriculumOnPage, archiveFoundation, TestData } from '../utils/testUtils';
+import {randomInt, randomUUID} from 'node:crypto';
+import {BrowserContext, expect, Page, test} from '@playwright/test';
+import {startEditMode} from '../../utils/commonmethods';
+import {koulutustoimija} from '../../utils/defaultvalues';
+import {ammatillinenPerusteYhdellaTutkinnonOsalla, createToteutussuunnitelma} from '../sisallot/ammatillinenSisallot';
+import {opsTyokaluOpetussuunnitelmanLuontiJaTestit} from '../sisallot/opstyokalu';
+import {PERUSTE_SMOKE, perusteenLuontiJaTestit, perusteenTekstikappale} from '../sisallot/perusteSisalto';
 import {
-  checkAuthenticatedAction, checkImage, checkRichText, editableText, imageCaption, imageDescription,
-  pasteRichText, reopenAndEditRichText, saveRichText,
+  archiveCurriculum,
+  archiveCurriculumOnPage,
+  archiveFoundation,
+  testAutomationPrefix,
+  TestData
+} from '../utils/testUtils';
+import {
+  checkAuthenticatedAction,
+  checkImage,
+  checkRichText,
+  editableText,
+  imageCaption,
+  imageDescription,
+  pasteRichText,
+  reopenAndEditRichText,
+  saveRichText,
 } from './richText';
 
 const perusteTextEndpoint = /\/api\/perusteenosat\/\d+\/viite\/\d+\/peruste\/\d+$/;
@@ -19,7 +32,7 @@ const completedText = (title: string) => `${title} tarkistettu`;
 
 function createTestData(page: Page, koulutustyyppi: string): TestData {
   const id = randomUUID().slice(0, 8);
-  const name = `TestAutomation Riippuvuuspäivitys ${id}`;
+  const name = `${testAutomationPrefix}Regressiotesti ${id}`;
   return {
     page,
     koulutustyyppi,
@@ -76,8 +89,7 @@ test('ePerusteet, YLOPS ja Opintopolku: sisältö säilyy tallennuksessa ja julk
       }, url => { foundation = url; });
     });
 
-    const curriculumPage = await browser.newPage();
-    data.page = curriculumPage;
+    data.page = await browser.newPage();
     const title = 'Paikallisen opetussuunnitelman sisältö';
     await opsTyokaluOpetussuunnitelmanLuontiJaTestit(data, async ({ page }) => {
       await test.step('Opintopolku: julkaistu taulukko, lista, linkki ja kuva', async () => {

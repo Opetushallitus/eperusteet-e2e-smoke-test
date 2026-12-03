@@ -10,7 +10,6 @@
   },
   "scripts": {
     "test": "playwright test",
-    "test:regression": "playwright test tests/dependency-updates",
     "test:dev": "playwright test --ui",
     "test:dev:local": "CI= playwright test --ui",
     "test:dev:qa": "CI=testiopintopolku playwright test --ui",
