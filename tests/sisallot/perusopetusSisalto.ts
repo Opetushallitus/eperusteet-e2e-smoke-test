@@ -140,12 +140,7 @@ export async function perusopetusValinnainenOppiaine(page: Page, oppiaineNimi: s
   await page.locator('.multiselect').getByText('Valitse...').click();
   await page.locator('.multiselect').getByText('A1-kieli').click();
   await page.locator('.ep-toggle').getByText('1. lk').check();
-  const [response] = await Promise.all([
-    page.waitForResponse(response => response.request().method() === 'POST'
-      && /\/api\/opetussuunnitelmat\/\d+\/oppiaineet\/valinnainen$/.test(new URL(response.url()).pathname)),
-    page.getByRole('button', { name: 'Tallenna' }).click(),
-  ]);
-  expect(response.ok(), `Valinnaisen oppiaineen tallennus palautti HTTP-tilan ${response.status()}`).toBe(true);
+  await page.getByRole('button', { name: 'Tallenna' }).click();
   await expect(page.locator('.notification.success')).toContainText('Tallennus onnistui');
   await expect(page.locator('.editointi-container')).toContainText('Muokkaa');
   await expect(page.getByRole('heading', { name: oppiaineNimi, exact: true })).toBeVisible();

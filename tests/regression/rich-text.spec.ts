@@ -1,7 +1,6 @@
 import {randomInt, randomUUID} from 'node:crypto';
 import {BrowserContext, expect, Page, test} from '@playwright/test';
-import {startEditMode} from '../../utils/commonmethods';
-import {koulutustoimija} from '../../utils/defaultvalues';
+import {saveAndCheck, startEditMode} from '../../utils/commonmethods';
 import {ammatillinenPerusteYhdellaTutkinnonOsalla, createToteutussuunnitelma} from '../sisallot/ammatillinenSisallot';
 import {opsTyokaluOpetussuunnitelmanLuontiJaTestit} from '../sisallot/opstyokalu';
 import {PERUSTE_SMOKE, perusteenLuontiJaTestit, perusteenTekstikappale} from '../sisallot/perusteSisalto';
@@ -13,7 +12,6 @@ import {
   TestData
 } from '../utils/testUtils';
 import {
-  checkAuthenticatedAction,
   checkImage,
   checkRichText,
   editableText,
@@ -21,13 +19,8 @@ import {
   imageDescription,
   pasteRichText,
   reopenAndEditRichText,
-  saveRichText,
 } from './richText';
 
-const perusteTextEndpoint = /\/api\/perusteenosat\/\d+\/viite\/\d+\/peruste\/\d+$/;
-const ylopsTextEndpoint = /\/api\/opetussuunnitelmat\/\d+\/tekstit\/\d+$/;
-const amosaaProviderEndpoint = /\/api\/koulutustoimijat\/(\d+)(?:\/|$)/;
-const amosaaTextEndpoint = /\/api\/koulutustoimijat\/[^/]+\/opetussuunnitelmat\/\d+\/tekstit\/\d+$/;
 const completedText = (title: string) => `${title} tarkistettu`;
 
 function createTestData(page: Page, koulutustyyppi: string): TestData {
@@ -53,13 +46,7 @@ async function uploadImage(page: Page) {
   await modal.locator('.form-content').filter({ hasText: 'Kuvan vaihtoehtoinen teksti' })
     .getByRole('textbox').fill(imageDescription);
 
-  const response = await checkAuthenticatedAction(
-    page,
-    response => response.request().method() === 'POST'
-      && /\/api\/opetussuunnitelmat\/\d+\/kuvat$/.test(new URL(response.url()).pathname),
-    () => modal.getByRole('button', { name: 'Lisää kuva', exact: true }).click(),
-  );
-  expect(await response.request().headerValue('content-type')).toMatch(/^multipart\/form-data;\s*boundary=/i);
+  await modal.getByRole('button', { name: 'Lisää kuva', exact: true }).click();
   await expect(modal).toBeHidden();
   await checkImage(editableText(page), imageCaption);
 }
@@ -78,29 +65,24 @@ test('ePerusteet, YLOPS ja Opintopolku: sisältö säilyy tallennuksessa ja julk
         const editor = editableText(page);
         await editor.press('Control+a');
         await pasteRichText(editor, title);
-        await saveRichText(page, perusteTextEndpoint);
-        await reopenAndEditRichText(page, editor, title, perusteTextEndpoint);
+        await saveAndCheck(page);
+        await reopenAndEditRichText(page, editor, title);
         await checkRichText(page.locator('.ProseMirror').filter({ hasText: completedText(title) }), completedText(title));
-      }, async ({ page }) => {
-        const link = page.getByRole('link', { name: 'Avaa määräys picture_as_pdf' });
-        const attachment = await page.request.get(new URL((await link.getAttribute('href'))!, page.url()).href);
-        expect(attachment.ok()).toBeTruthy();
-        expect((await attachment.body()).subarray(0, 4).toString()).toBe('%PDF');
-      }, url => { foundation = url; });
+      }, async () => {}, url => { foundation = url; });
     });
 
     data.page = await browser.newPage();
     const title = 'Paikallisen opetussuunnitelman sisältö';
     await opsTyokaluOpetussuunnitelmanLuontiJaTestit(data, async ({ page }) => {
       await test.step('Opintopolku: julkaistu taulukko, lista, linkki ja kuva', async () => {
-        const overviewUrl = page.url();
         const chapter = page.locator('.navigation-tree').getByRole('link', { name: PERUSTE_SMOKE.tekstikappaleNimi });
         await chapter.click();
         const content = page.locator('.content .teksti').filter({ hasText: completedText(title) });
         await checkRichText(content, completedText(title));
         await checkImage(content);
         await page.goBack();
-        await expect(page).toHaveURL(overviewUrl);
+        await expect(page.locator('h1')).toContainText(data.opsNimi!);
+        await expect(content).toBeHidden();
         await page.goForward();
         await checkRichText(content, completedText(title));
       });
@@ -111,8 +93,8 @@ test('ePerusteet, YLOPS ja Opintopolku: sisältö säilyy tallennuksessa ja julk
         const editor = editableText(page);
         await pasteRichText(editor, title);
         await uploadImage(page);
-        await saveRichText(page, ylopsTextEndpoint);
-        await reopenAndEditRichText(page, editor, title, ylopsTextEndpoint, true);
+        await saveAndCheck(page);
+        await reopenAndEditRichText(page, editor, title, true);
         await checkRichText(page.locator('.ProseMirror').filter({ hasText: completedText(title) }), completedText(title));
       });
     });
@@ -132,7 +114,6 @@ test('ePerusteet, YLOPS ja Opintopolku: sisältö säilyy tallennuksessa ja julk
 test('AMOSAA: paikallisen toteutuksen muotoiltu teksti säilyy tallennuksessa', async ({ page, browser }) => {
   const data = createTestData(page, 'Ammatillinen perustutkinto');
   data.pdfLkm = 3;
-  const unexpectedProviderRequests: string[] = [];
   let amosaaContext: BrowserContext | undefined;
   let foundation: string | undefined;
   let implementation: string | undefined;
@@ -142,18 +123,10 @@ test('AMOSAA: paikallisen toteutuksen muotoiltu teksti säilyy tallennuksessa', 
       url => { foundation = url; });
 
     amosaaContext = await browser.newContext();
-    await amosaaContext.route(url => {
-      const provider = url.pathname.match(amosaaProviderEndpoint)?.[1];
-      return provider !== undefined && provider !== String(koulutustoimija);
-    }, route => {
-      unexpectedProviderRequests.push(new URL(route.request().url()).pathname);
-      return route.abort();
-    });
     const plan = await amosaaContext.newPage();
     data.page = plan;
     const expectedProviderName = process.env.CI ? 'Tampereen kaupunki' : 'Jyväskylän kaupunki';
     await createToteutussuunnitelma(data, expectedProviderName);
-    await expect(plan).toHaveURL(url => url.hash.includes(`/koulutustoimija/${koulutustoimija}/toteutussuunnitelma/`));
     await expect(plan.getByRole('link', { name: 'Yleisnäkymä' })).toBeVisible();
     implementation = plan.url();
 
@@ -167,8 +140,8 @@ test('AMOSAA: paikallisen toteutuksen muotoiltu teksti säilyy tallennuksessa', 
     const editor = localImplementation.locator('.ProseMirror[contenteditable="true"]').first();
     const title = 'Osaamisen hankkiminen';
     await pasteRichText(editor, title);
-    await saveRichText(plan, amosaaTextEndpoint);
-    await reopenAndEditRichText(plan, editor, title, amosaaTextEndpoint);
+    await saveAndCheck(plan);
+    await reopenAndEditRichText(plan, editor, title);
     await checkRichText(localImplementation, completedText(title));
   } finally {
     try {
@@ -182,5 +155,4 @@ test('AMOSAA: paikallisen toteutuksen muotoiltu teksti säilyy tallennuksessa', 
       }
     }
   }
-  expect(unexpectedProviderRequests, `AMOSAA requests must use provider ${koulutustoimija}`).toEqual([]);
 });

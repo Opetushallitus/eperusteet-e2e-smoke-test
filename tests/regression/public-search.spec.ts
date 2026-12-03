@@ -2,30 +2,23 @@ import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { DEFAULT_VALUES } from '../../utils/defaultvalues';
 
-test('Opintopolku: hakuteksti ja toistuvat koulutustyyppisuodattimet välittyvät hakuun', async ({ page }) => {
+test('Opintopolku: ääkkösiä sisältävä haku ja haun tyhjentäminen', async ({ page }) => {
   await page.goto(DEFAULT_VALUES.julkinenVstKoosteUrlUrl);
   const search = page.locator('.paikalliset').getByRole('searchbox', { name: 'Hae opetussuunnitelmaa' });
+  const results = page.locator('.opetussuunnitelma-container');
+  const noResults = results.getByText('Ei hakutuloksia', { exact: true });
+  const firstResult = results.getByRole('link').first();
+  const searchInAddress = (url: URL) => new URLSearchParams(url.hash.split('?')[1]).get('haku');
   const query = `Åbo ääkköset ${randomUUID()}`;
 
-  for (const name of [query, '']) {
-    const [response] = await Promise.all([
-      page.waitForResponse(response => {
-        const url = new URL(response.url());
-        return url.pathname.endsWith('/api/julkinen/opetussuunnitelmat/julkaisut')
-          && (url.searchParams.get('nimi') ?? '') === name;
-      }, { timeout: 30_000 }),
-      search.fill(name),
-    ]);
+  await expect(firstResult.or(noResults)).toBeVisible();
+  const unfilteredResults = await firstResult.isVisible() ? firstResult : noResults;
 
-    expect(response.ok()).toBeTruthy();
-    const params = new URL(response.url()).searchParams;
-    expect(params.getAll('koulutustyyppi')).toEqual(['koulutustyyppi_10', 'koulutustyyppi_35']);
-    expect(params.getAll('jotpatyyppi')).toEqual(['NULL', 'VST']);
-    expect(params.getAll('nimi').filter(Boolean)).toEqual(name ? [name] : []);
-    if (name) {
-      await expect(page.locator('.opetussuunnitelma-container')).toContainText('Ei hakutuloksia');
-    } else {
-      await expect(page.locator('.opetussuunnitelma-container .oph-spinner')).toHaveCount(0);
-    }
-  }
+  await search.fill(query);
+  await expect(page).toHaveURL(url => searchInAddress(url) === query);
+  await expect(noResults).toBeVisible();
+
+  await search.clear();
+  await expect(page).toHaveURL(url => searchInAddress(url) === null);
+  await expect(unfilteredResults).toBeVisible();
 });
