@@ -358,27 +358,25 @@ export async function createToteutussuunnitelma(testData: TestData) {
   let page = testData.page;
   let projektiNimi = testData.projektiNimi!;
 
-  await test.step('AMOSAA: koulutustoimijan tarkistus ja toteutussuunnitelman luonti', async () => {
-    const totsuUrl = new URL(DEFAULT_VALUES.totsuUrl);
-    const expectedProviderName = process.env.CI ? 'Tampereen kaupunki' : 'Jyväskylän kaupunki';
-    await login(page, totsuUrl.href);
-    await page.waitForURL(url => url.origin === totsuUrl.origin && url.pathname === totsuUrl.pathname,
-      { waitUntil: 'commit' });
-    if (new URL(page.url()).hash !== totsuUrl.hash) {
-      await page.goto(totsuUrl.href);
-    }
-    await expect(page.locator('.valittu-koulutustoimija')).toHaveText(expectedProviderName);
-    await expect(page.locator('body')).toContainText('Nimi tai koulutuskoodi');
-    await expect(page).toHaveURL(url => url.hash === totsuUrl.hash);
-    await page.getByRole('button', { name: 'Lisää toteutussuunnitelma' }).click();
-    await page.getByText('Tutkinnon perustetta').click();
-    await page.getByRole('combobox').nth(1).click();
-    await page.getByRole('combobox').nth(1).locator('input').fill(projektiNimi);
-    await page.getByText(projektiNimi).first().click();
-    await page.locator('.ep-form-group').filter({ hasText: 'Toteutussuunnitelman nimi *' }).getByRole('textbox').fill(testData.opsNimi);
-    await page.getByRole('button', { name: 'Luo toteutussuunnitelma' }).click();
-    await expect(page.getByRole('link', { name: 'Yleisnäkymä' })).toBeVisible();
-  });
+  const totsuUrl = new URL(DEFAULT_VALUES.totsuUrl);
+  const expectedProviderName = process.env.CI ? 'Tampereen kaupunki' : 'Jyväskylän kaupunki';
+  await login(page, totsuUrl.href);
+  await page.waitForURL(url => url.origin === totsuUrl.origin && url.pathname === totsuUrl.pathname,
+    { waitUntil: 'commit' });
+  if (new URL(page.url()).hash !== totsuUrl.hash) {
+    await page.goto(totsuUrl.href);
+  }
+  await expect(page.locator('.valittu-koulutustoimija')).toHaveText(expectedProviderName);
+  await expect(page.locator('body')).toContainText('Nimi tai koulutuskoodi');
+  await expect(page).toHaveURL(url => url.hash === totsuUrl.hash);
+  await page.getByRole('button', { name: 'Lisää toteutussuunnitelma' }).click();
+  await page.getByText('Tutkinnon perustetta').click();
+  await page.getByRole('combobox').nth(1).click();
+  await page.getByRole('combobox').nth(1).locator('input').fill(projektiNimi);
+  await page.getByText(projektiNimi).first().click();
+  await page.locator('.ep-form-group').filter({ hasText: 'Toteutussuunnitelman nimi *' }).getByRole('textbox').fill(testData.opsNimi);
+  await page.getByRole('button', { name: 'Luo toteutussuunnitelma' }).click();
+  await expect(page.getByRole('link', { name: 'Yleisnäkymä' })).toBeVisible();
 }
 
 export async function ammatillinenToteutussuunnitelmaSisallot(testData: TestData) {
