@@ -45,6 +45,13 @@ export async function startEditMode(page: Page) {
   await page.waitForTimeout(500);
 }
 
+export async function fillNewRichText(editor: Locator, text: string) {
+  // EpContent starts syncing changes to the form after Tiptap's create event.
+  await expect.poll(() => editor.evaluateAll(elements =>
+    elements.length === 1 && '__tiptapEditor' in elements[0])).toBe(true);
+  await editor.fill(text);
+}
+
 export async function saveAndCheck(page: Page) {
   await page.locator('button').filter({ hasText: 'Tallenna'}).first().click();
   await expect(page.locator('body')).toContainText('Tallennus onnistui');
@@ -106,9 +113,11 @@ export async function julkaise(page: Page, julkaisuTeksti: string) {
 }
 
 export async function luoPDF(page: Page, pdfLkm: number = 2) {
-  await page.getByRole('button', { name: 'Luo PDF-tiedosto' }).first().click();
-  await expect(page.getByRole('button').locator('.oph-spinner')).toBeVisible();
-  await expect(page.getByRole('button').locator('.oph-spinner')).not.toBeVisible();
+  const createPdfButton = page.getByRole('button', { name: 'Luo PDF-tiedosto' }).first();
+  const spinner = createPdfButton.locator('.oph-spinner');
+  await createPdfButton.click();
+  await expect(spinner).toBeVisible();
+  await expect(spinner).toBeHidden();
   await expect(page.locator('.pdf-box')).toHaveCount(pdfLkm);
   await page.reload();
   await expect(page.locator('.pdf-box').first()).toContainText('Julkaistu');

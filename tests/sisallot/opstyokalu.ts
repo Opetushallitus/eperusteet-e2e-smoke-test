@@ -15,9 +15,9 @@ export async function opsTyokaluOpetussuunnitelmanLuontiJaTestit(
     let pohjaNimi = testData.pohjaNimi!;
     let opsNimi = testData.opsNimi!;
 
-    await login(page, DEFAULT_VALUES.baseYlopsUrl)
+    await login(page, DEFAULT_VALUES.baseYlopsUrl);
+    await expect(page.getByRole('heading', { name: /tervetuloa ePerusteet OPS-työkaluun/i })).toBeVisible();
     await page.goto(DEFAULT_VALUES.opsPohjatUrl);
-    await expect(page.locator('.uusi')).toContainText('Luo uusi');
     await page.getByRole('link', { name: 'Luo uusi' }).click();
     // odotetaan, että perustelistaus ladataan
     await waitMedium(page);
@@ -44,7 +44,7 @@ export async function opsTyokaluOpetussuunnitelmanLuontiJaTestit(
     await page.locator('div').filter({ hasText: /^Opetussuunnitelman nimi \*Tähän opetussuunnitelman nimi$/ }).getByRole('textbox').fill(opsNimi);
     await page.getByRole('combobox').nth(1).click();
     await page.getByLabel('-searchbox').nth(1).fill('Jyväskylän kaupunki');
-    await page.getByText('Jyväskylän kaupunki').click();
+    await page.getByText('Jyväskylän kaupunki', { exact: true }).click();
     await opsLuonti?.(testData);
     await page.getByRole('button', { name: 'Luo opetussuunnitelma' }).click();
     await expect(page.locator('body')).toContainText('Opetussuunnitelma luotu onnistuneesti');

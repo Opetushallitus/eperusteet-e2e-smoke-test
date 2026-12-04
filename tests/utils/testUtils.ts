@@ -30,13 +30,17 @@ export async function archiveFoundation(browser: any, url: string, nimi: string)
 }
 
 export async function archiveCurriculum(browser: any, url: string, nimi: string) {
-  let page = await browser.newPage();
-  await login(page, url)
+  const page = await browser.newPage();
+  await login(page, url);
+  await archiveCurriculumOnPage(page, url);
+  await page.close();
+}
+
+export async function archiveCurriculumOnPage(page: Page, url: string) {
   await page.goto(url);
   await expect(page.locator('body')).toContainText('Lisätoiminnot');
   await page.getByText('Lisätoiminnot').click();
   await page.locator('.ep-dropdown-item').filter({ hasText: 'Arkistoi' }).click();
   await page.getByRole('button', { name: 'Kyllä' }).click();
   await expect(page.locator('body')).toContainText('arkistoitu', { ignoreCase: true, timeout: 600_000 });
-  await page.close();
 }

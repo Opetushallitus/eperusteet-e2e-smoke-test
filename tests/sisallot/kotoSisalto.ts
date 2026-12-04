@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { TestData } from "../utils/testUtils";
-import { login, saveAndCheck, startEditMode, waitMedium, waitSmall, PERUSTE_PDF_LINKKI, OPS_PDF_LINKKI, tarkistaPdfSisalto, TOTS_PDF_LINKKI } from "../../utils/commonmethods";
+import { fillNewRichText, login, saveAndCheck, startEditMode, waitMedium, waitSmall, PERUSTE_PDF_LINKKI, OPS_PDF_LINKKI, tarkistaPdfSisalto, TOTS_PDF_LINKKI } from "../../utils/commonmethods";
 import { DEFAULT_VALUES } from "../../utils/defaultvalues";
 
 const KOTO_PERUSTE_TEKSTIT = [
@@ -37,7 +37,7 @@ export async function kotoPerusteSisallot(testData: TestData) {
 
   await page.getByRole('button', { name: 'Lisää laaja-alainen osaaminen' }).click();
   await page.getByText('02. Monilukutaito').click();
-  await page.locator('.ProseMirror').nth(1).fill('monilukutaito kuvaus');
+  await fillNewRichText(page.locator('.ProseMirror').nth(1), 'monilukutaito kuvaus');
 
   await saveAndCheck(page);
   await page.getByRole('link', { name: 'Yleisnäkymä' }).click();
