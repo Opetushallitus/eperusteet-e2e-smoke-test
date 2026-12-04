@@ -63,8 +63,7 @@ Testit luovat omat testikohteensa ja arkistoivat ne ajon lopussa. Ne tarkistavat
 muotoillun tekstin, sisäkkäisen listan, yhdistetyn taulukkosolun ja linkin
 tallentamisen, uudelleenavauksen ja muokkauksen kolmessa editorissa. YLOPSissa
 testataan myös kuvan lataus. Opintopolussa tarkistetaan julkaistu sisältö, kuvan
-latautuminen, selaimen historia ja määräysliitteen linkin näkyvyys. Hakutulokset
-tarkistetaan ääkkösiä sisältävällä hakutekstillä ja haun tyhjentämisen jälkeen.
+latautuminen, selaimen historia ja määräysliitteen linkin näkyvyys.
 
 # Testataan seuraavat putket
 
