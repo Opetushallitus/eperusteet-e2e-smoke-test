@@ -1,8 +1,8 @@
 import { expect, Locator, Page } from '@playwright/test';
 import { saveAndCheck, startEditMode } from '../../utils/commonmethods';
 
-export const imageCaption = 'Oppimisympäristö';
-export const imageDescription = 'Kuva oppimisympäristöstä';
+const imageCaption = 'Oppimisympäristö';
+const imageDescription = 'Kuva oppimisympäristöstä';
 
 export const completedRichText = (title: string) => `${title} tarkistettu`;
 
@@ -43,18 +43,31 @@ export async function pasteRichText(editor: Locator, title: string) {
   await checkRichText(editor, title);
 }
 
-export async function reopenAndEditRichText(
-  page: Page,
-  editor: Locator,
-  title: string,
-  image = false,
-) {
+export async function addEditorImage(page: Page, editor: Locator) {
+  await page.locator('.ep-content').filter({ has: editor })
+    .getByRole('button', { name: 'Lisää kuva', exact: true }).click();
+  const modal = page.locator('.imageselector');
+  await modal.locator('input[type="file"]').setInputFiles('files/osaamismerkki_ikoni.png');
+  await modal.locator('.form-content').filter({ hasText: 'Kuvateksti' })
+    .getByRole('textbox').fill(imageCaption);
+  await modal.locator('.form-content').filter({ hasText: 'Kuvan vaihtoehtoinen teksti' })
+    .getByRole('textbox').fill(imageDescription);
+  await modal.getByRole('button', { name: 'Lisää kuva', exact: true }).click();
+  await expect(modal).toBeHidden();
+  await checkEditorImage(editor);
+}
+
+export async function reopenAndEditRichText(page: Page, editor: Locator, title: string) {
   await page.reload();
   await startEditMode(page);
   await checkRichText(editor, title);
-  if (image) {
-    await checkImage(editor, imageCaption);
-  }
+  const image = await checkEditorImage(editor);
+  await image.click();
+  const modal = page.locator('.imageselector');
+  await expect(modal.locator('.form-content').filter({ hasText: 'Kuvan vaihtoehtoinen teksti' })
+    .getByRole('textbox')).toHaveValue(imageDescription);
+  await modal.getByRole('button', { name: 'Peruuta', exact: true }).click();
+  await expect(modal).toBeHidden();
 
   const paragraph = editor.getByText(title, { exact: true });
   await paragraph.click();
@@ -73,9 +86,12 @@ export async function reopenAndEditRichText(
   await page.reload();
 }
 
-export async function checkImage(content: Locator, name = imageDescription) {
-  const image = content.getByRole('img', { name, exact: true });
+async function checkEditorImage(editor: Locator) {
+  const figure = editor.locator('figure').filter({ hasText: imageCaption });
+  const image = figure.getByRole('img');
   await expect(image).toBeVisible();
+  await expect(figure.locator('figcaption')).toHaveText(imageCaption);
   await image.scrollIntoViewIfNeeded();
   await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+  return image;
 }

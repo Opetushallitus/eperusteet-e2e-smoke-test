@@ -70,7 +70,7 @@ Yhteinen perusteputki: luodaan peruste, julkaistaan se, tarkistetaan pdf ja ettÃ
 
 Perusteesta luodaan ensin opetussuunnitelman pohja, joka asetetaan valmiiksi, ja pohjasta opetussuunnitelma.
 
-* Varhaiskasvatus
+* Varhaiskasvatus: ePerusteiden editorissa tarkistetaan muotoillun tekstin ja kuvan tallennus ja uudelleenavaus, kuvan latautuminen, kuvateksti ja vaihtoehtoinen teksti sekÃ¤ tekstimuokkauksen kumoaminen.
 * Perusopetus
 * Aikuisten perusopetus
 * Lukiokoulutus

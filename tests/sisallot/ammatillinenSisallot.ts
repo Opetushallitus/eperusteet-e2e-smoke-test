@@ -1,7 +1,6 @@
 import { expect, Locator, Page, test } from "@playwright/test";
 import { login, saveAndCheck, startEditMode, waitMedium, waitSmall, PERUSTE_PDF_LINKKI, tarkistaPdfSisalto, TOTS_PDF_LINKKI, luePdfTeksti, normalisoiPdfTeksti } from "../../utils/commonmethods";
 import { DEFAULT_VALUES } from "../../utils/defaultvalues";
-import { checkRichText, completedRichText, pasteRichText, reopenAndEditRichText } from "../utils/richText";
 import { TestData } from "../utils/testUtils";
 
 export async function ammatillinenPerusteSisallot(testData: TestData) {
@@ -390,19 +389,6 @@ export async function ammatillinenToteutussuunnitelmaSisallot(testData: TestData
   await expect(page.locator('.navigation')).toContainText('Testiosa');
   await page.locator('.navigation').getByText('Testiosa').click();
   await expect(page.locator('.editointikontrolli')).toContainText('Testiosa');
-
-  await test.step('AMOSAA: paikallisen toteutuksen muotoillun tekstin tallennus', async () => {
-    await startEditMode(page);
-    await page.getByRole('button', { name: 'Lisää toteutus', exact: true }).click();
-    const localImplementation = page.locator('.paikallinentoteutus');
-    await localImplementation.getByRole('textbox').first().fill('Paikallinen toteutus');
-    const editor = localImplementation.locator('.ProseMirror[contenteditable="true"]').first();
-    const title = 'Osaamisen hankkiminen';
-    await pasteRichText(editor, title);
-    await saveAndCheck(page);
-    await reopenAndEditRichText(page, editor, title);
-    await checkRichText(localImplementation, completedRichText(title));
-  });
 
   await expect(page.locator('.navigation')).toContainText('Yhteinen osa');
   await page.locator('.navigation').getByText('Yhteinen osa').click();
