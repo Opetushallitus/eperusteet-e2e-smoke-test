@@ -4,6 +4,8 @@ import { saveAndCheck, startEditMode } from '../../utils/commonmethods';
 export const imageCaption = 'Oppimisympäristö';
 export const imageDescription = 'Kuva oppimisympäristöstä';
 
+export const completedRichText = (title: string) => `${title} tarkistettu`;
+
 export function editableText(page: Page) {
   return page.locator('.ProseMirror[contenteditable="true"]:visible');
 }
@@ -65,7 +67,7 @@ export async function reopenAndEditRichText(
   await paragraph.click();
   await page.keyboard.press('End');
   await page.keyboard.insertText(' tarkistettu');
-  await expect(editor.getByText(`${title} tarkistettu`, { exact: true })).toBeVisible();
+  await expect(editor.getByText(completedRichText(title), { exact: true })).toBeVisible();
   await saveAndCheck(page);
 
   await page.reload();

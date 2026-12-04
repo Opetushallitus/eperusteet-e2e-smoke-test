@@ -55,16 +55,6 @@ Ennen lokaalia ajoa (`yarn test:dev:local` tai tyhjä `CI`) lataa palveluiden mu
 * Lokaalissa (`CI` tyhjä) koulutustoimija on `8` (Jyväskylän kaupunki amosaa-dumpissa) ja TUVA:n OPH-pohjat käyttävät id:tä `4` (Opetushallitus amosaa-dumpissa). Id:t on sidottu ladattuun dumppiin.
 * Pilven testitunnuksella on oltava pääkäyttäjäoikeudet Jyväskylän kaupunkiin.
 
-## Regressiotestit
-
-Hakemiston `tests/regression` regressiotestit kuuluvat normaaliin savutestiajoon.
-
-Testit luovat omat testikohteensa ja arkistoivat ne ajon lopussa. Ne tarkistavat
-muotoillun tekstin, sisäkkäisen listan, yhdistetyn taulukkosolun ja linkin
-tallentamisen, uudelleenavauksen ja muokkauksen kolmessa editorissa. YLOPSissa
-testataan myös kuvan lataus. Opintopolussa tarkistetaan julkaistu sisältö, kuvan
-latautuminen, selaimen historia ja määräysliitteen linkin näkyvyys.
-
 # Testataan seuraavat putket
 
 Yhteinen perusteputki: luodaan peruste, julkaistaan se, tarkistetaan pdf ja että määräys näkyy julkisen sivun määräyskokoelmassa. Sen jälkeen luodaan opetussuunnitelma tai toteutussuunnitelma, julkaistaan se ja tarkistetaan pdf. Lopuksi arkistoidaan luodut kohteet.

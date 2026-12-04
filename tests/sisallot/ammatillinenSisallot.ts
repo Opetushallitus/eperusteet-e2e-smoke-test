@@ -1,25 +1,12 @@
-import { expect, Locator, Page } from "@playwright/test";
+import { expect, Locator, Page, test } from "@playwright/test";
 import { login, saveAndCheck, startEditMode, waitMedium, waitSmall, PERUSTE_PDF_LINKKI, tarkistaPdfSisalto, TOTS_PDF_LINKKI, luePdfTeksti, normalisoiPdfTeksti } from "../../utils/commonmethods";
 import { DEFAULT_VALUES } from "../../utils/defaultvalues";
+import { checkRichText, completedRichText, pasteRichText, reopenAndEditRichText } from "../utils/richText";
 import { TestData } from "../utils/testUtils";
 
 export async function ammatillinenPerusteSisallot(testData: TestData) {
   await perusteenTiedot(testData);
   await perusteenSisallot(testData);
-}
-
-export async function ammatillinenPerusteYhdellaTutkinnonOsalla(testData: TestData) {
-  const { page, url } = testData;
-  await perusteenTiedot(testData);
-  await lisaaTutkinnonOsa(page, 'Testiosa');
-
-  await page.goto(url + 'rakenne');
-  await startEditMode(page);
-  const ryhma = 'Ammatilliset tutkinnon osat';
-  await raahaaSortable(page, paaryhma(page, ryhma), page.locator('.drag-area-left > .flex.items-center').first());
-  await expect(rakenneRyhma(page, ryhma)).toBeVisible();
-  await liitaTutkinnonOsatRyhmaan(page, ryhma, ['Testiosa']);
-  await saveAndCheck(page);
 }
 
 async function perusteenTiedot(testData: TestData) {
@@ -368,15 +355,13 @@ export async function ammatillinenToteutussuunnitelmaJulkinenTarkastukset(testDa
   await expect(page.getByRole('button', { name: 'osaalue (ETK) expand_less' })).toBeVisible();
 }
 
-export async function createToteutussuunnitelma(
-  testData: TestData,
-  expectedProviderName?: string,
-) {
+export async function createToteutussuunnitelma(testData: TestData) {
   let page = testData.page;
   let projektiNimi = testData.projektiNimi!;
 
-  const totsuUrl = new URL(DEFAULT_VALUES.totsuUrl);
-  if (expectedProviderName) {
+  await test.step('AMOSAA: koulutustoimijan tarkistus ja toteutussuunnitelman luonti', async () => {
+    const totsuUrl = new URL(DEFAULT_VALUES.totsuUrl);
+    const expectedProviderName = process.env.CI ? 'Tampereen kaupunki' : 'Jyväskylän kaupunki';
     await login(page, totsuUrl.href);
     await page.waitForURL(url => url.origin === totsuUrl.origin && url.pathname === totsuUrl.pathname,
       { waitUntil: 'commit' });
@@ -384,20 +369,17 @@ export async function createToteutussuunnitelma(
       await page.goto(totsuUrl.href);
     }
     await expect(page.locator('.valittu-koulutustoimija')).toHaveText(expectedProviderName);
-  } else {
-    await login(page, DEFAULT_VALUES.loginAmmatillinenUrl);
-    await waitMedium(page);
-    await page.goto(totsuUrl.href);
-  }
-  await expect(page.locator('body')).toContainText('Nimi tai koulutuskoodi');
-  await expect(page).toHaveURL(url => url.hash === totsuUrl.hash);
-  await page.getByRole('button', { name: 'Lisää toteutussuunnitelma' }).click();
-  await page.getByText('Tutkinnon perustetta').click();
-  await page.getByRole('combobox').nth(1).click();
-  await page.getByRole('combobox').nth(1).locator('input').fill(projektiNimi);
-  await page.getByText(projektiNimi).first().click();
-  await page.locator('.ep-form-group').filter({ hasText: 'Toteutussuunnitelman nimi *' }).getByRole('textbox').fill(testData.opsNimi);
-  await page.getByRole('button', { name: 'Luo toteutussuunnitelma' }).click();
+    await expect(page.locator('body')).toContainText('Nimi tai koulutuskoodi');
+    await expect(page).toHaveURL(url => url.hash === totsuUrl.hash);
+    await page.getByRole('button', { name: 'Lisää toteutussuunnitelma' }).click();
+    await page.getByText('Tutkinnon perustetta').click();
+    await page.getByRole('combobox').nth(1).click();
+    await page.getByRole('combobox').nth(1).locator('input').fill(projektiNimi);
+    await page.getByText(projektiNimi).first().click();
+    await page.locator('.ep-form-group').filter({ hasText: 'Toteutussuunnitelman nimi *' }).getByRole('textbox').fill(testData.opsNimi);
+    await page.getByRole('button', { name: 'Luo toteutussuunnitelma' }).click();
+    await expect(page.getByRole('link', { name: 'Yleisnäkymä' })).toBeVisible();
+  });
 }
 
 export async function ammatillinenToteutussuunnitelmaSisallot(testData: TestData) {
@@ -408,6 +390,20 @@ export async function ammatillinenToteutussuunnitelmaSisallot(testData: TestData
   await expect(page.locator('.navigation')).toContainText('Testiosa');
   await page.locator('.navigation').getByText('Testiosa').click();
   await expect(page.locator('.editointikontrolli')).toContainText('Testiosa');
+
+  await test.step('AMOSAA: paikallisen toteutuksen muotoillun tekstin tallennus', async () => {
+    await startEditMode(page);
+    await page.getByRole('button', { name: 'Lisää toteutus', exact: true }).click();
+    const localImplementation = page.locator('.paikallinentoteutus');
+    await localImplementation.getByRole('textbox').first().fill('Paikallinen toteutus');
+    const editor = localImplementation.locator('.ProseMirror[contenteditable="true"]').first();
+    const title = 'Osaamisen hankkiminen';
+    await pasteRichText(editor, title);
+    await saveAndCheck(page);
+    await reopenAndEditRichText(page, editor, title);
+    await checkRichText(localImplementation, completedRichText(title));
+  });
+
   await expect(page.locator('.navigation')).toContainText('Yhteinen osa');
   await page.locator('.navigation').getByText('Yhteinen osa').click();
   await expect(page.locator('.editointikontrolli')).toContainText('Yhteinen osa');

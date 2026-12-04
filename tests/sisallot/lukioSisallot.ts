@@ -1,9 +1,12 @@
-import { expect, Page } from "@playwright/test";
-import { startEditMode, waitMedium, waitSmall, PERUSTE_PDF_LINKKI, OPS_PDF_LINKKI, tarkistaPdfSisalto } from "../../utils/commonmethods";
+import { expect, Page, test } from "@playwright/test";
+import { saveAndCheck, startEditMode, waitMedium, waitSmall, PERUSTE_PDF_LINKKI, OPS_PDF_LINKKI, tarkistaPdfSisalto } from "../../utils/commonmethods";
 import { DEFAULT_VALUES } from "../../utils/defaultvalues";
 import { yleissivistavatJulkinenTarkistukset } from "./yleissivistavat";
 import { TestData } from "../utils/testUtils";
-import { perusteenTekstikappale } from "./perusteSisalto";
+import { perusteenTekstikappale, PERUSTE_SMOKE } from "./perusteSisalto";
+import { checkImage, checkRichText, completedRichText, editableText, imageCaption, imageDescription, pasteRichText, reopenAndEditRichText } from "../utils/richText";
+
+const paikallisenTekstinAlku = 'Paikallisen opetussuunnitelman sisältö';
 
 const oppiaineet = [
   {nimi: 'Historia', moduuliNimi: 'Antiikin elämää', oppimaaraNimi: 'Biologia'},
@@ -150,6 +153,18 @@ export async function lukioOpsLuonti(testData: TestData) {
 export async function lukioOpsSisallot(testData: TestData) {
   let page = testData.page;
 
+  await test.step('YLOPS: paikallinen teksti, kuvan lataus ja tallennus', async () => {
+    await page.locator('.navigation').getByRole('link', { name: PERUSTE_SMOKE.tekstikappaleNimi }).click();
+    await startEditMode(page);
+    const editor = editableText(page);
+    await pasteRichText(editor, paikallisenTekstinAlku);
+    await lisaaKuvaPaikalliseenTekstiin(page);
+    await saveAndCheck(page);
+    await reopenAndEditRichText(page, editor, paikallisenTekstinAlku, true);
+    const savedTitle = completedRichText(paikallisenTekstinAlku);
+    await checkRichText(page.locator('.ProseMirror').filter({ hasText: savedTitle }), savedTitle);
+  });
+
   for (const oppiaine of oppiaineet) {
     await page.getByRole('link', { name: 'Yleisnäkymä' }).click();
     await page.reload();
@@ -179,8 +194,40 @@ export async function lukioOpsSisallot(testData: TestData) {
   }
 }
 
+async function lisaaKuvaPaikalliseenTekstiin(page: Page) {
+  const editor = editableText(page);
+  await page.locator('.ep-content').filter({ has: editor })
+    .getByRole('button', { name: 'Lisää kuva', exact: true }).click();
+  const modal = page.locator('.imageselector');
+  await modal.locator('input[type="file"]').setInputFiles('files/osaamismerkki_ikoni.png');
+  await modal.locator('.form-content').filter({ hasText: 'Kuvateksti' })
+    .getByRole('textbox').fill(imageCaption);
+  await modal.locator('.form-content').filter({ hasText: 'Kuvan vaihtoehtoinen teksti' })
+    .getByRole('textbox').fill(imageDescription);
+  await modal.getByRole('button', { name: 'Lisää kuva', exact: true }).click();
+  await expect(modal).toBeHidden();
+  await checkImage(editor, imageCaption);
+}
+
 export async function lukioJulkinenOpsTarkistukset(testData: TestData) {
   let page = testData.page;
+
+  await test.step('Opintopolku: julkaistu muotoilu, kuva ja selaimen historia', async () => {
+    const overviewUrl = page.url();
+    await page.locator('.navigation-tree').getByRole('link', { name: PERUSTE_SMOKE.tekstikappaleNimi }).click();
+    const savedTitle = completedRichText(paikallisenTekstinAlku);
+    const content = page.locator('.content .teksti').filter({ hasText: savedTitle });
+    await checkRichText(content, savedTitle);
+    await checkImage(content);
+
+    await page.goBack();
+    await expect(page).toHaveURL(overviewUrl);
+    await expect(page.locator('h1')).toContainText(testData.opsNimi!);
+    await expect(content).toBeHidden();
+
+    await page.goForward();
+    await checkRichText(content, savedTitle);
+  });
 
   await tarkistaPdfSisalto(page.getByRole('link', { name: OPS_PDF_LINKKI }), [
     testData.opsNimi!,
