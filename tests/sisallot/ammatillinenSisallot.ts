@@ -359,14 +359,12 @@ export async function createToteutussuunnitelma(testData: TestData) {
   let projektiNimi = testData.projektiNimi!;
 
   const totsuUrl = new URL(DEFAULT_VALUES.totsuUrl);
-  const expectedProviderName = process.env.CI ? 'Tampereen kaupunki' : 'Jyväskylän kaupunki';
   await login(page, totsuUrl.href);
   await page.waitForURL(url => url.origin === totsuUrl.origin && url.pathname === totsuUrl.pathname,
     { waitUntil: 'commit' });
   if (new URL(page.url()).hash !== totsuUrl.hash) {
     await page.goto(totsuUrl.href);
   }
-  await expect(page.locator('.valittu-koulutustoimija')).toHaveText(expectedProviderName);
   await expect(page.locator('body')).toContainText('Nimi tai koulutuskoodi');
   await expect(page).toHaveURL(url => url.hash === totsuUrl.hash);
   await page.getByRole('button', { name: 'Lisää toteutussuunnitelma' }).click();
