@@ -189,7 +189,9 @@ export async function kotoOpetussuunnitelmaSisallot(testData: TestData) {
 
   await page.getByRole('button', { name: 'Lisää laaja-alaisen osaamisen kuvaus' }).click();
   await page.getByText('Monilukutaito').click();
-  await page.locator('.editointikontrolli .ep-content .is-editable .ProseMirror').nth(1).fill('monilukutaito paikallinen tarkennus');
+  const tyoelamataitojenMonilukutaitoEditor = page.locator('.editointikontrolli .ep-content .is-editable .ProseMirror').nth(1);
+  await waitForRichTextEditor(tyoelamataitojenMonilukutaitoEditor);
+  await tyoelamataitojenMonilukutaitoEditor.fill('monilukutaito paikallinen tarkennus');
 
   await saveAndCheck(page);
 
@@ -205,7 +207,9 @@ export async function kotoOpetussuunnitelmaSisallot(testData: TestData) {
   await page.locator('.editointikontrolli .ep-content .is-editable .ProseMirror').nth(1).fill('sisältöjen paikallinen tarkennus');
   await page.getByRole('button', { name: 'Lisää laaja-alaisen osaamisen kuvaus' }).click();
   await page.getByText('Monilukutaito').click();
-  await page.locator('.editointikontrolli .ep-content .is-editable .ProseMirror').nth(2).fill('monilukutaito paikallinen tarkennus');
+  const yhteiskuntaosaamisenMonilukutaitoEditor = page.locator('.editointikontrolli .ep-content .is-editable .ProseMirror').nth(2);
+  await waitForRichTextEditor(yhteiskuntaosaamisenMonilukutaitoEditor);
+  await yhteiskuntaosaamisenMonilukutaitoEditor.fill('monilukutaito paikallinen tarkennus');
 
   await saveAndCheck(page);
 }
