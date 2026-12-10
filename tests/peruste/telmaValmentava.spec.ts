@@ -1,8 +1,9 @@
 import { test } from '@playwright/test';
 import { createNimi } from "../../utils/commonmethods";
 import { TestData, archiveFoundation, archiveCurriculum, testAutomationPrefix } from "../utils/testUtils";
-import { createTelmaValmentavaOpetussuunnitelma, createTelmaValmentavaOpetussuunnitelmaPohja, telmaValmentavaOpetussuunnitelmaJulkinenTarkistukset, telmaValmentavaOpetussuunnitelmaSisallot, telmaValmentavaPerusteJulkisetTarkistukset, telmaValmentavaPerusteSisallot } from '../sisallot/telmaValmentavaSisalto';
+import { telmaValmentavaOpetussuunnitelmaJulkinenTarkistukset, telmaValmentavaOpetussuunnitelmaSisallot, telmaValmentavaPerusteJulkisetTarkistukset, telmaValmentavaPerusteSisallot } from '../sisallot/telmaValmentavaSisalto';
 import { perusteenLuontiJaTestit } from '../sisallot/perusteSisalto';
+import { createTuvaOpetussuunnitelma, createTuvaOpetussuunnitelmaPohja } from '../sisallot/tuvaSisalto';
 import { amosaaOpetussuunnitelmaLuonti } from '../sisallot/totsutyokalu';
 
 test.describe('Telma valmentava koulutus - Uusi peruste ja perusteesta OPS', async () => {
@@ -41,9 +42,9 @@ test.describe('Telma valmentava koulutus - Uusi peruste ja perusteesta OPS', asy
         testData,
         telmaValmentavaOpetussuunnitelmaJulkinenTarkistukset,
         (url: string) => opetussuunnitelmaUrls.push(url),
-        createTelmaValmentavaOpetussuunnitelma,
+        createTuvaOpetussuunnitelma,
         telmaValmentavaOpetussuunnitelmaSisallot,
-        createTelmaValmentavaOpetussuunnitelmaPohja,
+        createTuvaOpetussuunnitelmaPohja,
       );
     } finally {
       await opsPage.close();

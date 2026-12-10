@@ -1,6 +1,6 @@
 import { expect, Locator } from "@playwright/test";
 import { TestData } from "../utils/testUtils";
-import { login, luePdfTeksti, saveAndCheck, startEditMode, taytaEditori, vahvistaDialogi, waitMedium, waitSmall, PERUSTE_PDF_LINKKI, tarkistaPdfSisalto, TOTS_PDF_LINKKI } from "../../utils/commonmethods";
+import { luePdfTeksti, saveAndCheck, startEditMode, taytaEditori, waitMedium, waitSmall, PERUSTE_PDF_LINKKI, tarkistaPdfSisalto, TOTS_PDF_LINKKI } from "../../utils/commonmethods";
 import { DEFAULT_VALUES } from "../../utils/defaultvalues";
 
 const TELMA_PERUSTE_TEKSTIT = [
@@ -17,6 +17,8 @@ const TELMA_PERUSTE_TEKSTIT = [
   'osaamisen arvioinnin kuvaus',
 ];
 
+const TAVOITERYHMIEN_JARJESTYS = ['Osaamistavoitteet', 'Opiskelija', 'Ensimmäinen tavoiteryhmä', 'koulutuksen osa tavoite 1', 'Toinen tavoiteryhmä', 'koulutuksen osa tavoite 2'];
+
 async function tarkistaTavoiteryhmat(sisalto: Locator) {
   const otsikko = sisalto.getByRole('heading', { name: 'Osaamistavoitteet', exact: true });
   const opiskelija = sisalto.getByText('Opiskelija', { exact: true });
@@ -29,9 +31,8 @@ async function tarkistaTavoiteryhmat(sisalto: Locator) {
   await expect(toinen).toContainText('koulutuksen osa tavoite 2');
   await expect(toinen).not.toContainText('koulutuksen osa tavoite 1');
   const sisallonTeksti = await sisalto.innerText();
-  const osat = ['Osaamistavoitteet', 'Opiskelija', 'Ensimmäinen tavoiteryhmä', 'koulutuksen osa tavoite 1', 'Toinen tavoiteryhmä', 'koulutuksen osa tavoite 2'];
   let edellinen = -1;
-  for (const osa of osat) {
+  for (const osa of TAVOITERYHMIEN_JARJESTYS) {
     const sijainti = sisallonTeksti.indexOf(osa, edellinen + 1);
     expect(sijainti, `${osa} puuttuu tai on väärässä järjestyksessä`).toBeGreaterThan(edellinen);
     edellinen = sijainti;
@@ -44,8 +45,7 @@ async function tarkistaPdfTavoiteryhmat(linkki: Locator) {
   const ensimmainenRyhma = teksti.indexOf('Ensimmäinen tavoiteryhmä');
   const otsikko = teksti.lastIndexOf('Osaamistavoitteet', ensimmainenRyhma);
   expect(otsikko).toBeGreaterThanOrEqual(0);
-  const osat = ['Osaamistavoitteet', 'Opiskelija', 'Ensimmäinen tavoiteryhmä', 'koulutuksen osa tavoite 1', 'Toinen tavoiteryhmä', 'koulutuksen osa tavoite 2'];
-  for (const osa of osat) {
+  for (const osa of TAVOITERYHMIEN_JARJESTYS) {
     const sijainti = teksti.indexOf(osa, Math.max(otsikko, edellinen + 1));
     expect(sijainti, `${osa} puuttuu tai on väärässä järjestyksessä PDF:ssä`).toBeGreaterThan(edellinen);
     edellinen = sijainti;
@@ -168,41 +168,6 @@ export async function telmaValmentavaPerusteJulkisetTarkistukset(testData: TestD
   await page.locator('.navigation-tree').getByText('Opiskelu ja oppiminen').click();
   await expect(page.locator('.content')).toContainText('0 - 10 osaamispistettä');
   await expect(page.locator('.content').getByRole('heading', { name: 'Laaja-alainen osaaminen', exact: true })).toHaveCount(0);
-}
-
-export async function createTelmaValmentavaOpetussuunnitelmaPohja(testData: TestData){
-  let page = testData.page;
-  await login(page, DEFAULT_VALUES.loginTutkintoonvalmentava);
-  await waitMedium(page);
-
-  await page.goto(DEFAULT_VALUES.tuvaOphKoulutustoimijaOpsUrl);
-  await page.getByText('Luo uusi').click();
-  await page.getByRole('textbox').first().fill(testData.pohjaNimi!);
-  await expect(page.locator('.multiselect')).toBeVisible();
-  await page.locator('.multiselect').click();
-  await expect(page.locator('.multiselect')).toContainText(testData.projektiNimi!);
-  await page.getByText(testData.projektiNimi!).click();
-  await page.locator('button').filter({ hasText: 'Luo pohja' }).click();
-  await expect(page.locator('body')).toContainText('Yleisnäkymä');
-
-  await page.locator('button').filter({ hasText: 'Aseta valmiiksi' }).click();
-  await vahvistaDialogi(page, 'Kyllä');
-  await expect(page.locator('body')).toContainText('Tilan vaihto onnistui');
-}
-
-export async function createTelmaValmentavaOpetussuunnitelma(testData: TestData){
-  let page = testData.page;
-
-  await page.goto(DEFAULT_VALUES.tuvaOpsUrl);
-  await page.getByText('Luo uusi').click();
-  await page.getByText('Oletuspohjaa').click();
-
-  await page.locator('.multiselect').nth(1).click();
-  await expect(page.locator('.multiselect').nth(1)).toContainText(testData.pohjaNimi!);
-  await page.getByText(testData.pohjaNimi!).click();
-
-  await page.getByRole('textbox').last().fill(testData.opsNimi!);
-  await page.locator('button').filter({ hasText: 'Luo toteutussuunnitelma' }).click();
 }
 
 export async function telmaValmentavaOpetussuunnitelmaSisallot(testData: TestData) {
