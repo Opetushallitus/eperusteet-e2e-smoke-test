@@ -63,6 +63,7 @@ Yhteinen perusteputki: luodaan peruste, julkaistaan se, tarkistetaan pdf ja ett�
 * Ammatillinen perustutkinto: peruste ja toteutussuunnitelma.
 * Vapaa sivistystyö: peruste ja opetussuunnitelma.
 * Tutkintokoulutukseen valmentava koulutus (TUVA): peruste ja opetussuunnitelma.
+* Työhön ja itsenäiseen elämään valmentava koulutus (TELMA): peruste ja opetussuunnitelma, mukaan lukien ryhmitellyt osaamistavoitteet.
 * Kotoutuminen: peruste ja opetussuunnitelma.
 
 ### eperusteet-service, ylops-service ja pdf-service

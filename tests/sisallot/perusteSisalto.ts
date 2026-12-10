@@ -33,6 +33,7 @@ export async function perusteenLuontiJaTestit(
   let koulutustyyppi = testData.koulutustyyppi;
 
   await login(page, DEFAULT_VALUES.basePerusteetUrl)
+  await expect(page.getByRole('heading', { name: 'Perusteprojektit', exact: true })).toBeVisible();
   await page.goto(DEFAULT_VALUES.uusiPerusteUrl);
   await page.getByText('Seuraava').click();
   await page.getByPlaceholder('Kirjoita projektin nimi').fill(projektiNimi);
