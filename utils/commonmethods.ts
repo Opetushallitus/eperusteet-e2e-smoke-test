@@ -38,18 +38,16 @@ export const waitLong = async (page) => {
   await page.waitForTimeout(60_000);
 }
 
+export async function waitForRichTextEditor(editor: Locator): Promise<void> {
+  await expect.poll(() => editor.evaluateAll(elements =>
+      elements.length === 1 && '__tiptapEditor' in elements[0])).toBe(true);
+}
+
 export async function startEditMode(page: Page) {
   await expect(page.locator('.editointi-container')).toContainText('Muokkaa');
   await page.locator('button').getByText('Muokkaa', { exact: true }).click();
   await expect(page.locator('.editointi-container')).toContainText('Tallenna');
   await page.waitForTimeout(500);
-}
-
-export async function fillNewRichText(editor: Locator, text: string) {
-  // EpContent starts syncing changes to the form after Tiptap's create event.
-  await expect.poll(() => editor.evaluateAll(elements =>
-    elements.length === 1 && '__tiptapEditor' in elements[0])).toBe(true);
-  await editor.fill(text);
 }
 
 export async function saveAndCheck(page: Page) {

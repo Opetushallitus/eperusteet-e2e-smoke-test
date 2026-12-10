@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { TestData } from "../utils/testUtils";
-import { fillNewRichText, login, saveAndCheck, startEditMode, vahvistaDialogi, waitMedium, waitSmall, PERUSTE_PDF_LINKKI, OPS_PDF_LINKKI, tarkistaPdfSisalto, TOTS_PDF_LINKKI } from "../../utils/commonmethods";
+import { login, saveAndCheck, startEditMode, vahvistaDialogi, waitForRichTextEditor, waitMedium, waitSmall, PERUSTE_PDF_LINKKI, OPS_PDF_LINKKI, tarkistaPdfSisalto, TOTS_PDF_LINKKI } from "../../utils/commonmethods";
 import { DEFAULT_VALUES } from "../../utils/defaultvalues";
 
 const TUVA_PERUSTE_TEKSTIT = [
@@ -153,7 +153,9 @@ export async function tuvaOpetussuunnitelmaSisallot(testData: TestData) {
 
   await page.locator('.ep-dropdown').filter({ hasText: 'Lisää laaja-alaisen osaamisen kuvaus' }).click();
   await page.getByText('Monilukutaito').click();
-  await fillNewRichText(page.locator('.editointikontrolli .ep-content .is-editable .ProseMirror').nth(1), 'monilukutaito paikallinen tarkennus');
+  const editor = page.locator('.editointikontrolli .ep-content .is-editable .ProseMirror').nth(1);
+  await waitForRichTextEditor(editor);
+  await editor.fill('monilukutaito paikallinen tarkennus');
   await page.locator('.editointikontrolli .ep-content .is-editable .ProseMirror').nth(2).fill('keskeisen sisällön paikallinen tarkennus');
   await page.locator('.editointikontrolli .ep-content .is-editable .ProseMirror').nth(3).fill('arvioinninen paikallinen tarkennus');
 
