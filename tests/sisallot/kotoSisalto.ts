@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { TestData } from "../utils/testUtils";
-import { login, saveAndCheck, startEditMode, waitMedium, waitSmall, PERUSTE_PDF_LINKKI, OPS_PDF_LINKKI, tarkistaPdfSisalto, TOTS_PDF_LINKKI } from "../../utils/commonmethods";
+import { login, saveAndCheck, startEditMode, waitForRichTextEditor, waitMedium, waitSmall, PERUSTE_PDF_LINKKI, OPS_PDF_LINKKI, tarkistaPdfSisalto, TOTS_PDF_LINKKI } from "../../utils/commonmethods";
 import { DEFAULT_VALUES } from "../../utils/defaultvalues";
 
 const KOTO_PERUSTE_TEKSTIT = [
@@ -37,7 +37,9 @@ export async function kotoPerusteSisallot(testData: TestData) {
 
   await page.getByRole('button', { name: 'Lisää laaja-alainen osaaminen' }).click();
   await page.getByText('02. Monilukutaito').click();
-  await page.locator('.ProseMirror').nth(1).fill('monilukutaito kuvaus');
+  const editor = page.locator('.ProseMirror').nth(1);
+  await waitForRichTextEditor(editor);
+  await editor.fill('monilukutaito kuvaus');
 
   await saveAndCheck(page);
   await page.getByRole('link', { name: 'Yleisnäkymä' }).click();
@@ -187,7 +189,9 @@ export async function kotoOpetussuunnitelmaSisallot(testData: TestData) {
 
   await page.getByRole('button', { name: 'Lisää laaja-alaisen osaamisen kuvaus' }).click();
   await page.getByText('Monilukutaito').click();
-  await page.locator('.editointikontrolli .ep-content .is-editable .ProseMirror').nth(1).fill('monilukutaito paikallinen tarkennus');
+  const tyoelamataitojenMonilukutaitoEditor = page.locator('.editointikontrolli .ep-content .is-editable .ProseMirror').nth(1);
+  await waitForRichTextEditor(tyoelamataitojenMonilukutaitoEditor);
+  await tyoelamataitojenMonilukutaitoEditor.fill('monilukutaito paikallinen tarkennus');
 
   await saveAndCheck(page);
 
@@ -203,7 +207,9 @@ export async function kotoOpetussuunnitelmaSisallot(testData: TestData) {
   await page.locator('.editointikontrolli .ep-content .is-editable .ProseMirror').nth(1).fill('sisältöjen paikallinen tarkennus');
   await page.getByRole('button', { name: 'Lisää laaja-alaisen osaamisen kuvaus' }).click();
   await page.getByText('Monilukutaito').click();
-  await page.locator('.editointikontrolli .ep-content .is-editable .ProseMirror').nth(2).fill('monilukutaito paikallinen tarkennus');
+  const yhteiskuntaosaamisenMonilukutaitoEditor = page.locator('.editointikontrolli .ep-content .is-editable .ProseMirror').nth(2);
+  await waitForRichTextEditor(yhteiskuntaosaamisenMonilukutaitoEditor);
+  await yhteiskuntaosaamisenMonilukutaitoEditor.fill('monilukutaito paikallinen tarkennus');
 
   await saveAndCheck(page);
 }
