@@ -42,5 +42,5 @@ export async function archiveCurriculumOnPage(page: Page, url: string) {
   await page.getByText('Lisätoiminnot').click();
   await page.locator('.ep-dropdown-item').filter({ hasText: 'Arkistoi' }).click();
   await page.getByRole('button', { name: 'Kyllä' }).click();
-  await expect(page.locator('body')).toContainText('arkistoitu', { ignoreCase: true, timeout: 600_000 });
+  await expect(page.locator('body')).toContainText(/Arkistoitu onnistuneesti|Suunnitelma arkistoitu/, { timeout: 600_000 });
 }
