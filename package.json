@@ -13,7 +13,8 @@
     "test:dev": "playwright test --ui",
     "test:dev:local": "CI= playwright test --ui",
     "test:dev:qa": "CI=testiopintopolku playwright test --ui",
-    "test:dev:untuva": "CI=untuvaopintopolku playwright test --ui"
+    "test:dev:untuva": "CI=untuvaopintopolku playwright test --ui",
+    "test:dev:hahtuva": "CI=hahtuvaopintopolku playwright test --ui"
   },
   "packageManager": "yarn@4.16.0"
 }
