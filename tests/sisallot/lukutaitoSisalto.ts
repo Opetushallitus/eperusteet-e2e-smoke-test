@@ -59,9 +59,9 @@ export async function lukutaitoPerusteSisallot(testData: TestData) {
 
   await page.locator('button').filter({ hasText: 'Lisää tavoitteet ja sisältöalueet' }).click();
   await page.locator('.tavoitesisaltoalue button').filter({ hasText: /Lisää tavoite$/ }).click();
-  await page.locator('.tavoitesisaltoalue input').first().fill(LUKUTAITO_TAVOITESISALTOALUE.tavoite);
+  await page.locator('.tavoitesisaltoalue .ep-input-group input').first().fill(LUKUTAITO_TAVOITESISALTOALUE.tavoite);
   await vaihdaKieli(page, 'Svenska');
-  await page.locator('.tavoitesisaltoalue input').first().fill(LUKUTAITO_TAVOITESISALTOALUE.tavoiteSv);
+  await page.locator('.tavoitesisaltoalue .ep-input-group input').first().fill(LUKUTAITO_TAVOITESISALTOALUE.tavoiteSv);
   await vaihdaKieli(page, 'Suomi');
 
   await page.locator('.tavoitesisaltoalue button').filter({ hasText: 'Lisää keskeinen sisältöalue' }).click();
