@@ -108,7 +108,8 @@ export async function telmaValmentavaPerusteSisallot(testData: TestData) {
   await page.locator('.ProseMirror').nth(3).fill('osaamisen arvioinnin kuvaus');
 
   await saveAndCheck(page);
-  await expect(page.locator('.editointi-container')).toContainText('0 - 30 osaamispistettä');
+  const laajuus = page.locator('.editointi-container .ep-form-group').filter({ hasText: 'Laajuus' });
+  await expect(laajuus).toContainText(/(?<!\d)0\s*-\s*30\s*osaamispistettä/);
   await expect(page.locator('.editointi-container')).toContainText('Telma');
   await expect(page.locator('.editointi-container')).toContainText('Ensimmäinen tavoiteryhmä');
   await expect(page.locator('.editointi-container')).toContainText('Toinen tavoiteryhmä');
