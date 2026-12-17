@@ -52,7 +52,7 @@ export async function tuvaPerusteSisallot(testData: TestData) {
   await page.locator('.ProseMirror').nth(0).fill('koulutuksen osan kuvaus');
 
   await page.locator('button').filter({ hasText: 'Lisää tavoite' }).click();
-  await page.locator('.ep-form-group').filter({ hasText: 'Opiskelija' }).getByRole('textbox').fill('koulutuksen osa tavoite 1');
+  await page.getByRole('heading', { name: 'Opiskelija', exact: true }).locator('..').getByRole('textbox').fill('koulutuksen osa tavoite 1');
 
   await page.locator('.ProseMirror').nth(1).fill('laaja-alaisen osaamisen kuvaus');
   await page.locator('.ProseMirror').nth(2).fill('keskeisen sisällön kuvaus');

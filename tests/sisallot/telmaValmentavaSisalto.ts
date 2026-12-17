@@ -13,17 +13,13 @@ const TELMA_PERUSTE_TEKSTIT = [
   'koulutuksen osa tavoite 1',
   'Toinen tavoiteryhmä',
   'koulutuksen osa tavoite 2',
-  'keskeisen sisällön kuvaus',
-  'osaamisen arvioinnin kuvaus',
 ];
 
-const TAVOITERYHMIEN_JARJESTYS = ['Osaamistavoitteet', 'Opiskelija', 'Ensimmäinen tavoiteryhmä', 'koulutuksen osa tavoite 1', 'Toinen tavoiteryhmä', 'koulutuksen osa tavoite 2'];
+const TAVOITERYHMIEN_JARJESTYS = ['Osaamistavoitteet', 'Ensimmäinen tavoiteryhmä', 'koulutuksen osa tavoite 1', 'Toinen tavoiteryhmä', 'koulutuksen osa tavoite 2'];
 
 async function tarkistaTavoiteryhmat(sisalto: Locator) {
   const otsikko = sisalto.getByRole('heading', { name: 'Osaamistavoitteet', exact: true });
-  const opiskelija = sisalto.getByText('Opiskelija', { exact: true });
   await expect(otsikko).toHaveCount(1);
-  await expect(opiskelija).toHaveCount(1);
   const ensimmainen = sisalto.getByRole('heading', { name: 'Ensimmäinen tavoiteryhmä', exact: true }).locator('..');
   const toinen = sisalto.getByRole('heading', { name: 'Toinen tavoiteryhmä', exact: true }).locator('..');
   await expect(ensimmainen).toContainText('koulutuksen osa tavoite 1');
@@ -52,7 +48,7 @@ async function tarkistaPdfTavoiteryhmat(linkki: Locator) {
   }
   const tavoiteosio = teksti.slice(otsikko, edellinen);
   expect(tavoiteosio.match(/Osaamistavoitteet/g)).toHaveLength(1);
-  expect(tavoiteosio.match(/Opiskelija/g)).toHaveLength(1);
+  expect(tavoiteosio).not.toMatch(/\bOpiskelija\b/);
 }
 
 export async function telmaValmentavaPerusteSisallot(testData: TestData) {
@@ -92,7 +88,8 @@ export async function telmaValmentavaPerusteSisallot(testData: TestData) {
 
   await page.locator('.ProseMirror').nth(0).fill('koulutuksen osan kuvaus');
 
-  await page.getByRole('radio', { name: 'Lista väliotsikoilla' }).check();
+  const sisalto = page.locator('.editointi-container');
+  await expect(sisalto.getByRole('button', { name: 'Lisää tavoite', exact: true })).toBeDisabled();
   for (const [otsikko, tavoite] of [
     ['Ensimmäinen tavoiteryhmä', 'koulutuksen osa tavoite 1'],
     ['Toinen tavoiteryhmä', 'koulutuksen osa tavoite 2'],
@@ -104,8 +101,8 @@ export async function telmaValmentavaPerusteSisallot(testData: TestData) {
   }
 
   await page.locator('.ProseMirror').nth(1).fill('laaja-alaisen osaamisen kuvaus');
-  await page.locator('.ProseMirror').nth(2).fill('keskeisen sisällön kuvaus');
-  await page.locator('.ProseMirror').nth(3).fill('osaamisen arvioinnin kuvaus');
+  const piilotetutOsiot = sisalto.getByRole('heading', { name: /^(Keskeinen sisältö|Osaamisen arviointi|Arviointi)$/ });
+  await expect(piilotetutOsiot).toHaveCount(0);
 
   await saveAndCheck(page);
   const laajuus = page.locator('.editointi-container .ep-form-group').filter({ hasText: 'Laajuus' });
@@ -116,7 +113,8 @@ export async function telmaValmentavaPerusteSisallot(testData: TestData) {
   await page.reload();
   await expect(page.locator('.editointi-container')).toContainText('koulutuksen osa tavoite 1');
   await expect(page.locator('.editointi-container')).toContainText('koulutuksen osa tavoite 2');
-  await tarkistaTavoiteryhmat(page.locator('.editointi-container'));
+  await tarkistaTavoiteryhmat(sisalto);
+  await expect(piilotetutOsiot).toHaveCount(0);
 
   await page.goto(url!);
   await page.getByRole('button', { name: 'Uusi koulutuksen osa' }).first().click();
@@ -162,8 +160,6 @@ export async function telmaValmentavaPerusteJulkisetTarkistukset(testData: TestD
   await expect(page.locator('.content')).toContainText('Toinen tavoiteryhmä');
   await expect(page.locator('.content')).toContainText('koulutuksen osa tavoite 2');
   await expect(page.locator('.content')).toContainText('laaja-alaisen osaamisen kuvaus');
-  await expect(page.locator('.content')).toContainText('keskeisen sisällön kuvaus');
-  await expect(page.locator('.content')).toContainText('osaamisen arvioinnin kuvaus');
   await tarkistaTavoiteryhmat(page.locator('.content'));
 
   await page.locator('.navigation-tree').getByText('Opiskelu ja oppiminen').click();
@@ -195,8 +191,6 @@ export async function telmaValmentavaOpetussuunnitelmaSisallot(testData: TestDat
   await expect(page.locator('.editointikontrolli')).toContainText('Toinen tavoiteryhmä');
   await expect(page.locator('.editointikontrolli')).toContainText('koulutuksen osa tavoite 2');
   await expect(page.locator('.editointikontrolli')).toContainText('laaja-alaisen osaamisen kuvaus');
-  await expect(page.locator('.editointikontrolli')).toContainText('keskeisen sisällön kuvaus');
-  await expect(page.locator('.editointikontrolli')).toContainText('osaamisen arvioinnin kuvaus');
   await tarkistaTavoiteryhmat(page.locator('.editointikontrolli'));
 
   await startEditMode(page);
@@ -266,8 +260,6 @@ export async function telmaValmentavaOpetussuunnitelmaJulkinenTarkistukset(testD
   await expect(page.locator('.content').last()).toContainText('tavoitteen paikallinen tarkennus');
   await expect(page.locator('.content').last()).toContainText('Monilukutaito');
   await expect(page.locator('.content').last()).toContainText('monilukutaito paikallinen tarkennus');
-  await expect(page.locator('.content').last()).toContainText('keskeisen sisällön kuvaus');
-  await expect(page.locator('.content').last()).toContainText('osaamisen arvioinnin kuvaus');
   await expect(page.locator('.content').last()).toContainText('arvioinninen paikallinen tarkennus');
   await expect(page.locator('.content').last()).toContainText('Aalto-korkeakoulusäätiö sr');
   await expect(page.locator('.content').last()).toContainText('www.google.com');
