@@ -74,6 +74,7 @@ export async function tuvaPerusteJulkisetTarkistukset(testData: TestData) {
   await tarkistaPdfSisalto(page.getByRole('link', { name: PERUSTE_PDF_LINKKI }), [
     projektiNimi,
     ...TUVA_PERUSTE_TEKSTIT,
+    'Koulutustyyppi Perusopetus',
   ]);
 
   await expect(page.locator('.navigation-tree')).toContainText('Digiosaaminen');
@@ -82,6 +83,8 @@ export async function tuvaPerusteJulkisetTarkistukset(testData: TestData) {
 
   await expect(page.locator('.navigation-tree')).toContainText('Perustaitojen vahvistaminen');
   await page.locator('.navigation-tree').getByText('Perustaitojen vahvistaminen').click();
+  const koulutustyyppi = page.locator('.content .form-content').filter({ hasText: 'Koulutustyyppi' });
+  await expect(koulutustyyppi.getByText('Perusopetus', { exact: true })).toBeVisible();
   await expect(page.locator('.content')).toContainText('1 - 2 viikkoa');
   await expect(page.locator('.content')).toContainText('koulutuksen osan kuvaus');
   await expect(page.locator('.content')).toContainText('koulutuksen osa tavoite 1');

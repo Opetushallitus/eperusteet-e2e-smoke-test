@@ -49,6 +49,7 @@ async function tarkistaPdfTavoiteryhmat(linkki: Locator) {
   const tavoiteosio = teksti.slice(otsikko, edellinen);
   expect(tavoiteosio.match(/Osaamistavoitteet/g)).toHaveLength(1);
   expect(tavoiteosio).not.toMatch(/\bOpiskelija\b/);
+  return teksti;
 }
 
 export async function telmaValmentavaPerusteSisallot(testData: TestData) {
@@ -144,7 +145,8 @@ export async function telmaValmentavaPerusteJulkisetTarkistukset(testData: TestD
     projektiNimi,
     ...TELMA_PERUSTE_TEKSTIT,
   ]);
-  await tarkistaPdfTavoiteryhmat(page.getByRole('link', { name: PERUSTE_PDF_LINKKI }));
+  const pdfTeksti = await tarkistaPdfTavoiteryhmat(page.getByRole('link', { name: PERUSTE_PDF_LINKKI }));
+  expect(pdfTeksti).not.toMatch(/\bKoulutustyyppi\b/);
 
   await expect(page.locator('.navigation-tree')).toContainText('Digiosaaminen');
   await page.locator('.navigation-tree').getByText('Digiosaaminen').click();
@@ -153,6 +155,7 @@ export async function telmaValmentavaPerusteJulkisetTarkistukset(testData: TestD
   await expect(page.locator('.navigation-tree')).toContainText('Jatkosuunnittelutaidot');
   await page.locator('.navigation-tree').getByText('Jatkosuunnittelutaidot').click();
   await expect(page.locator('.content')).toContainText('0 - 30 osaamispistettä');
+  await expect(page.locator('.content').getByText('Koulutustyyppi', { exact: true })).toHaveCount(0);
   await expect(page.locator('.content')).toContainText('Osaamistavoitteet');
   await expect(page.locator('.content')).toContainText('koulutuksen osan kuvaus');
   await expect(page.locator('.content')).toContainText('koulutuksen osa tavoite 1');
@@ -164,6 +167,7 @@ export async function telmaValmentavaPerusteJulkisetTarkistukset(testData: TestD
 
   await page.locator('.navigation-tree').getByText('Opiskelu ja oppiminen').click();
   await expect(page.locator('.content')).toContainText('0 - 10 osaamispistettä');
+  await expect(page.locator('.content').getByText('Koulutustyyppi', { exact: true })).toHaveCount(0);
   await expect(page.locator('.content').getByRole('heading', { name: 'Laaja-alainen osaaminen', exact: true })).toHaveCount(0);
 }
 
