@@ -193,7 +193,11 @@ export async function telmaValmentavaOpetussuunnitelmaSisallot(testData: TestDat
   await expect(page.locator('.editointikontrolli')).toContainText('laaja-alaisen osaamisen kuvaus');
   await tarkistaTavoiteryhmat(page.locator('.editointikontrolli'));
 
+  const piilotetutOsiot = page.locator('.editointikontrolli').getByRole('heading', { name: /^(Keskeinen sisältö|Arviointi)$/ });
+  await expect(piilotetutOsiot).toHaveCount(0);
+
   await startEditMode(page);
+  await expect(piilotetutOsiot).toHaveCount(0);
   await page.locator('.editointikontrolli .ep-content .is-editable .ProseMirror').nth(0).fill('tavoitteen paikallinen tarkennus');
 
   await page.locator('.ep-dropdown').filter({ hasText: 'Lisää laaja-alaisen osaamisen kuvaus' }).click();
@@ -201,8 +205,6 @@ export async function telmaValmentavaOpetussuunnitelmaSisallot(testData: TestDat
   const editor = page.locator('.editointikontrolli .ep-content .is-editable .ProseMirror').nth(1);
   await waitForRichTextEditor(editor);
   await editor.fill('monilukutaito paikallinen tarkennus');
-  await page.locator('.editointikontrolli .ep-content .is-editable .ProseMirror').nth(2).fill('keskeisen sisällön paikallinen tarkennus');
-  await page.locator('.editointikontrolli .ep-content .is-editable .ProseMirror').nth(3).fill('arvioinninen paikallinen tarkennus');
 
   await page.locator('button').filter({ hasText: 'Lisää koulutuksen järjestäjä' }).click();
   await page.locator('button').filter({ hasText: 'Hae organisaatio' }).click();
@@ -234,7 +236,6 @@ export async function telmaValmentavaOpetussuunnitelmaJulkinenTarkistukset(testD
     'tavoitteen paikallinen tarkennus',
     'Monilukutaito',
     'monilukutaito paikallinen tarkennus',
-    'arvioinninen paikallinen tarkennus',
     'Aalto-korkeakoulusäätiö sr',
     'www.google.com',
     'käytännön toteutus paikallinen tarkennus',
@@ -260,7 +261,6 @@ export async function telmaValmentavaOpetussuunnitelmaJulkinenTarkistukset(testD
   await expect(page.locator('.content').last()).toContainText('tavoitteen paikallinen tarkennus');
   await expect(page.locator('.content').last()).toContainText('Monilukutaito');
   await expect(page.locator('.content').last()).toContainText('monilukutaito paikallinen tarkennus');
-  await expect(page.locator('.content').last()).toContainText('arvioinninen paikallinen tarkennus');
   await expect(page.locator('.content').last()).toContainText('Aalto-korkeakoulusäätiö sr');
   await expect(page.locator('.content').last()).toContainText('www.google.com');
   await expect(page.locator('.content').last()).toContainText('käytännön toteutus paikallinen tarkennus');
