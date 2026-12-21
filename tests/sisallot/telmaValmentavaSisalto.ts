@@ -75,7 +75,8 @@ export async function telmaValmentavaPerusteSisallot(testData: TestData) {
   await expect(page.locator('.editointi-container')).toContainText('Muokkaa');
   await startEditMode(page);
 
-  await page.getByText('Telma', { exact: true }).click();
+  const sisalto = page.locator('.editointi-container');
+  await expect(sisalto.getByText('Koulutustyyppi', { exact: true })).toHaveCount(0);
 
   await page.locator('button').filter({ hasText: 'Hae koodistosta' }).click();
   await waitSmall(page);
@@ -89,7 +90,6 @@ export async function telmaValmentavaPerusteSisallot(testData: TestData) {
 
   await page.locator('.ProseMirror').nth(0).fill('koulutuksen osan kuvaus');
 
-  const sisalto = page.locator('.editointi-container');
   await expect(sisalto.getByRole('button', { name: 'Lisää tavoite', exact: true })).toBeDisabled();
   for (const [otsikko, tavoite] of [
     ['Ensimmäinen tavoiteryhmä', 'koulutuksen osa tavoite 1'],
@@ -108,7 +108,7 @@ export async function telmaValmentavaPerusteSisallot(testData: TestData) {
   await saveAndCheck(page);
   const laajuus = page.locator('.editointi-container .ep-form-group').filter({ hasText: 'Laajuus' });
   await expect(laajuus).toContainText(/(?<!\d)0\s*-\s*30\s*osaamispistettä/);
-  await expect(page.locator('.editointi-container')).toContainText('Telma');
+  await expect(sisalto.getByText('Koulutustyyppi', { exact: true })).toHaveCount(0);
   await expect(page.locator('.editointi-container')).toContainText('Ensimmäinen tavoiteryhmä');
   await expect(page.locator('.editointi-container')).toContainText('Toinen tavoiteryhmä');
   await page.reload();
@@ -121,7 +121,6 @@ export async function telmaValmentavaPerusteSisallot(testData: TestData) {
   await page.getByRole('button', { name: 'Uusi koulutuksen osa' }).first().click();
   await page.getByRole('button', { name: 'Lisää koulutuksen osa' }).click();
   await startEditMode(page);
-  await page.getByText('Telma', { exact: true }).click();
   await page.getByRole('button', { name: 'Hae koodistosta' }).click();
   await page.getByText('Opiskelu ja oppiminen', { exact: true }).click();
   await page.locator('.ep-form-group').filter({ hasText: 'Laajuus' }).getByRole('textbox').first().fill('0');
