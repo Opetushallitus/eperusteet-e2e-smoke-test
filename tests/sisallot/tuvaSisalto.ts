@@ -52,7 +52,7 @@ export async function tuvaPerusteSisallot(testData: TestData) {
   await page.locator('.ProseMirror').nth(0).fill('koulutuksen osan kuvaus');
 
   await page.locator('button').filter({ hasText: 'Lisää tavoite' }).click();
-  await page.locator('.ep-form-group').filter({ hasText: 'Opiskelija' }).getByRole('textbox').fill('koulutuksen osa tavoite 1');
+  await page.getByRole('heading', { name: 'Opiskelija', exact: true }).locator('..').getByRole('textbox').fill('koulutuksen osa tavoite 1');
 
   await page.locator('.ProseMirror').nth(1).fill('laaja-alaisen osaamisen kuvaus');
   await page.locator('.ProseMirror').nth(2).fill('keskeisen sisällön kuvaus');
@@ -74,6 +74,7 @@ export async function tuvaPerusteJulkisetTarkistukset(testData: TestData) {
   await tarkistaPdfSisalto(page.getByRole('link', { name: PERUSTE_PDF_LINKKI }), [
     projektiNimi,
     ...TUVA_PERUSTE_TEKSTIT,
+    'Koulutustyyppi Perusopetus',
   ]);
 
   await expect(page.locator('.navigation-tree')).toContainText('Digiosaaminen');
@@ -82,6 +83,8 @@ export async function tuvaPerusteJulkisetTarkistukset(testData: TestData) {
 
   await expect(page.locator('.navigation-tree')).toContainText('Perustaitojen vahvistaminen');
   await page.locator('.navigation-tree').getByText('Perustaitojen vahvistaminen').click();
+  const koulutustyyppi = page.locator('.content .form-content').filter({ hasText: 'Koulutustyyppi' });
+  await expect(koulutustyyppi.getByText('Perusopetus', { exact: true })).toBeVisible();
   await expect(page.locator('.content')).toContainText('1 - 2 viikkoa');
   await expect(page.locator('.content')).toContainText('koulutuksen osan kuvaus');
   await expect(page.locator('.content')).toContainText('koulutuksen osa tavoite 1');
